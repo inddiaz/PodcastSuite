@@ -10,7 +10,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v29 || DDV 2026 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v31 || DDV 2026 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -560,6 +560,23 @@
   }
   .red-item input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
+
+  .red-item .btn-icono-custom {
+    padding: 3px 7px;
+    font-size: 10.5px;
+    height: 24px;
+    flex: none;
+  }
+  .red-item .thumb-custom-icono {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    object-fit: cover;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    flex: none;
+  }
+
   .agrupar-box {
     display: flex; align-items: center; gap: 10px;
     background: var(--surface-2); border: 1px solid var(--border-strong);
@@ -677,7 +694,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v29 || DDV 2026</span>
+      <span class="badge">v31 || DDV 2026</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -949,6 +966,14 @@
             <input type="checkbox" id="chkX" onchange="dibujarEstatico()">
             <span class="red-badge bg-x">X</span>
             <input type="text" id="txtX" value="@miusuario_x" oninput="dibujarEstatico()">
+          </div>
+          <div class="red-item" title="Red o ícono libre sin nombre fijo (usa imagen personalizada)">
+            <input type="checkbox" id="chkCustom" onchange="dibujarEstatico()">
+            <button type="button" class="btn-mini btn-icono-custom" onclick="document.getElementById('inpIconoCustom').click()">🖼 Ícono</button>
+            <img id="imgMiniCustom" class="thumb-custom-icono" alt="Ícono libre" style="display:none">
+            <input type="file" id="inpIconoCustom" accept="image/*" style="display:none" onchange="cargarIconoCustom(event)">
+            <input type="text" id="txtCustom" placeholder="Texto o @usuario libre..." oninput="dibujarEstatico()">
+            <button type="button" class="btn-mini peligro btn-icono-custom" title="Quitar ícono personalizado" onclick="quitarIconoCustom()">✕</button>
           </div>
         </div>
 
@@ -1335,6 +1360,57 @@
     ctx.restore();
   }
 
+  let imagenIconoCustom = null;
+  let imagenIconoCustomDataURL = null;
+
+  function aplicarIconoCustomDesdeDataURL(dataURL) {
+    if (!dataURL) {
+      quitarIconoCustom();
+      return;
+    }
+    imagenIconoCustomDataURL = dataURL;
+    const img = new Image();
+    img.onload = () => {
+      imagenIconoCustom = img;
+      const thumb = document.getElementById("imgMiniCustom");
+      if (thumb) {
+        thumb.src = dataURL;
+        thumb.style.display = "inline-block";
+      }
+      cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
+      dibujarEstatico(ultimoModoVista);
+    };
+    img.src = dataURL;
+  }
+
+  function cargarIconoCustom(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      aplicarIconoCustomDesdeDataURL(ev.target.result);
+      const chk = document.getElementById("chkCustom");
+      if (chk) chk.checked = true;
+      estado.innerText = `Ícono personalizado "${file.name}" cargado.`;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  function quitarIconoCustom() {
+    imagenIconoCustom = null;
+    imagenIconoCustomDataURL = null;
+    const inp = document.getElementById("inpIconoCustom");
+    if (inp) inp.value = "";
+    const thumb = document.getElementById("imgMiniCustom");
+    if (thumb) {
+      thumb.src = "";
+      thumb.style.display = "none";
+    }
+    cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
+    dibujarEstatico(ultimoModoVista);
+  }
+
   let imagenLogoOriginal = null;
   let imagenLogoDataURL = null;
   let cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
@@ -1443,6 +1519,18 @@
           <path d="M ${(size*0.25).toFixed(2)} ${(size*0.38).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.30).toFixed(2)} ${(size*0.75).toFixed(2)} ${(size*0.40).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
           <path d="M ${(size*0.28).toFixed(2)} ${(size*0.52).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.45).toFixed(2)} ${(size*0.72).toFixed(2)} ${(size*0.54).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
           <path d="M ${(size*0.32).toFixed(2)} ${(size*0.66).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.60).toFixed(2)} ${(size*0.68).toFixed(2)} ${(size*0.68).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+        </g>`;
+    } else if (tipo === "custom") {
+      if (imagenIconoCustomDataURL) {
+        return `
+          <g transform="translate(${x}, ${y})">
+            <image href="${imagenIconoCustomDataURL}" x="0" y="0" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>
+          </g>`;
+      }
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="${(size*0.5).toFixed(2)}" cy="${(size*0.5).toFixed(2)}" r="${(size*0.2).toFixed(2)}" fill="#e2e8f0"/>
         </g>`;
     }
     return "";
@@ -1579,6 +1667,22 @@
         ctx.quadraticCurveTo(s * cx, s * cy, s * x2, s * y2);
         ctx.stroke();
       });
+    } else if (tipo === "custom") {
+      if (imagenIconoCustom) {
+        ctx.drawImage(imagenIconoCustom, 0, 0, s, s);
+      } else {
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.roundRect(0, 0, s, s, r);
+        ctx.fill();
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.arc(s * 0.5, s * 0.5, s * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.restore();
   }
@@ -1595,7 +1699,8 @@
       radioBorde: d.radioBorde, sombraBlur: d.sombraBlur,
       redes: d.redes, agruparPorNombre: d.agruparPorNombre,
       escalaRedes: d.escalaRedes, factorRes: d.factorRes,
-      tieneLogo: !!imagenLogoDataURL, logoLen: imagenLogoDataURL ? imagenLogoDataURL.length : 0
+      tieneLogo: !!imagenLogoDataURL, logoLen: imagenLogoDataURL ? imagenLogoDataURL.length : 0,
+      tieneIconoCustom: !!imagenIconoCustomDataURL, iconoCustomLen: imagenIconoCustomDataURL ? imagenIconoCustomDataURL.length : 0
     });
   }
 
@@ -1850,6 +1955,9 @@
       txtSP: document.getElementById("txtSP").value,
       agruparNombre: document.getElementById("chkAgruparNombre").checked,
       tamRedes: document.getElementById("rngTamRedes").value,
+      chkCustom: document.getElementById("chkCustom").checked,
+      txtCustom: document.getElementById("txtCustom").value,
+      iconoCustomDataURL: imagenIconoCustomDataURL || null,
       animRS: document.getElementById("selAnimRS").value,
       posRS: document.getElementById("selPosRS").value,
       etiquetaTicker: document.getElementById("inpEtiquetaTicker").value,
@@ -1916,6 +2024,13 @@
     document.getElementById("chkAgruparNombre").checked = !!p.agruparNombre;
     document.getElementById("rngTamRedes").value = p.tamRedes ?? 115;
     document.getElementById("lblTamRedes").innerText = (p.tamRedes ?? 115) + "%";
+    document.getElementById("chkCustom").checked = !!p.chkCustom;
+    document.getElementById("txtCustom").value = p.txtCustom ?? "";
+    if (p.iconoCustomDataURL) {
+      aplicarIconoCustomDesdeDataURL(p.iconoCustomDataURL);
+    } else {
+      quitarIconoCustom();
+    }
     document.getElementById("selAnimRS").value = p.animRS || "cascada";
     document.getElementById("selPosRS").value = p.posRS || "abajo-izq";
 
@@ -2086,6 +2201,7 @@
       { chk: "chkIG", txt: "txtIG", tipo: "ig" },
       { chk: "chkTT", txt: "txtTT", tipo: "tt" },
       { chk: "chkX",  txt: "txtX",  tipo: "x"  },
+      { chk: "chkCustom", txt: "txtCustom", tipo: "custom" },
       { chk: "chkAM", txt: "txtAM", tipo: "am" },
       { chk: "chkYM", txt: "txtYM", tipo: "ym" },
       { chk: "chkAP", txt: "txtAP", tipo: "ap" },
