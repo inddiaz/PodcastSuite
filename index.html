@@ -19,6 +19,8 @@
       --gold-soft: rgba(242, 189, 63, 0.14);
       --teal: #2e98ae;
       --teal-soft: rgba(46, 152, 174, 0.16);
+      --coral: #f97316;
+      --coral-soft: rgba(249, 115, 22, 0.16);
       --white: #ffffff;
     }
 
@@ -40,7 +42,7 @@
     }
 
     .container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
@@ -102,7 +104,7 @@
     .subtitle {
       color: var(--muted);
       font-size: 0.96rem;
-      max-width: 620px;
+      max-width: 640px;
       line-height: 1.45;
     }
 
@@ -119,7 +121,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 22px;
     }
 
@@ -153,16 +155,63 @@
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
     }
 
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .app-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
     .card-escagraph {
       --card-accent: var(--teal);
+    }
+
+    .card-escagraph .app-icon {
+      background: var(--teal-soft);
+      color: #7ee2f7;
     }
 
     .card-subedit {
       --card-accent: var(--purple-bright);
     }
 
+    .card-subedit .app-icon {
+      background: rgba(124, 93, 250, 0.18);
+      color: #c4b5fd;
+    }
+
     .card-genassets {
       --card-accent: var(--gold);
+    }
+
+    .card-genassets .app-icon {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .card-autocam {
+      --card-accent: var(--coral);
+    }
+
+    .card-autocam .app-icon {
+      background: var(--coral-soft);
+      color: #fdba74;
     }
 
     .tag {
@@ -173,7 +222,6 @@
       letter-spacing: 0.7px;
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 12px;
     }
 
     .tag-escagraph {
@@ -194,6 +242,12 @@
       border: 1px solid rgba(242, 189, 63, 0.35);
     }
 
+    .tag-autocam {
+      background: var(--coral-soft);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+
     .card h2 {
       font-size: 1.3rem;
       color: var(--white);
@@ -202,8 +256,21 @@
 
     .card p {
       color: var(--muted);
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       line-height: 1.55;
+    }
+
+    .cmd-box {
+      margin-top: 12px;
+      background: #0d0b15;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #fdba74;
+      overflow-x: auto;
+      white-space: nowrap;
     }
 
     .actions {
@@ -247,6 +314,11 @@
       color: #191204;
     }
 
+    .btn-autocam {
+      background: var(--coral);
+      color: #190b02;
+    }
+
     .btn:hover {
       filter: brightness(1.08);
     }
@@ -263,7 +335,7 @@
           <div class="eyebrow">Al Fin Tenemos Podcast • PodcastSuite</div>
           <h1>Índice de Herramientas para Podcast</h1>
           <p class="subtitle">
-            Centro de trabajo para escaletas, subtítulos y piezas gráficas. Cada herramienta se abre en una pestaña nueva manteniendo su desarrollo independiente.
+            Centro de trabajo para escaletas, subtítulos, piezas gráficas y edición multicámara. Las herramientas web abren en pestaña nueva manteniendo su desarrollo independiente.
           </p>
         </div>
       </div>
@@ -273,10 +345,20 @@
     <main class="grid">
       <article class="card card-escagraph">
         <div>
-          <span class="tag tag-escagraph">Escaletas &amp; Guion</span>
+          <div class="card-top">
+            <div class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="2.5" />
+                <circle cx="18" cy="7" r="2.5" />
+                <circle cx="15" cy="18" r="2.5" />
+                <path d="M8.3 7.2l7.2.5M7.8 8.1l5.6 8M17.2 9.3l-1.5 6.4" />
+              </svg>
+            </div>
+            <span class="tag tag-escagraph">Escaletas &amp; Guion</span>
+          </div>
           <h2>EscaGraph</h2>
           <p>
-            Editor visual de nodos para planificar escaletas de episodios, exportar estructuras en JSON y generar imágenes.
+            Editor visual de nodos para estructurar y recorrer escaletas de episodios, exportar proyectos en JSON y generar imágenes.
           </p>
         </div>
         <div class="actions">
@@ -288,10 +370,18 @@
 
       <article class="card card-subedit">
         <div>
-          <span class="tag tag-subedit">Subtítulos &amp; Onda</span>
+          <div class="card-top">
+            <div class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h2l2-5 4 10 3-7 2 2h5" />
+                <rect x="3" y="18" width="18" height="3" rx="1.5" />
+              </svg>
+            </div>
+            <span class="tag tag-subedit">Subtítulos &amp; Onda</span>
+          </div>
           <h2>SubEdit2</h2>
           <p>
-            Edición y sincronización de subtítulos (.SRT / .VTT) con forma de onda, vista previa de video, historial y proyectos locales.
+            Estudio de edición y sincronización de subtítulos (.SRT / .VTT) con forma de onda, vista previa de video, historial y proyectos locales.
           </p>
         </div>
         <div class="actions">
@@ -303,15 +393,49 @@
 
       <article class="card card-genassets">
         <div>
-          <span class="tag tag-genassets">Gráficos &amp; Overlays</span>
+          <div class="card-top">
+            <div class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="14" rx="2" />
+                <path d="M7 14h10M7 11h6" />
+                <path d="M3 20h18" />
+              </svg>
+            </div>
+            <span class="tag tag-genassets">Gráficos &amp; Overlays</span>
+          </div>
           <h2>GenAssetts2</h2>
           <p>
-            Generador de lower thirds, redes sociales/podcast y cintas de noticias con exportación en .WEBM transparente y PNG.
+            Generador de lower thirds, placas de redes sociales/podcast y cintas de noticias con exportación en .WEBM transparente y PNG.
           </p>
         </div>
         <div class="actions">
           <a class="btn btn-genassets" href="./genassets/" target="_blank" rel="noopener noreferrer">
             Abrir GenAssetts2 ↗
+          </a>
+        </div>
+      </article>
+
+      <article class="card card-autocam">
+        <div>
+          <div class="card-top">
+            <div class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 10l5-3v10l-5-3v-4z" />
+                <rect x="3" y="6" width="12" height="12" rx="2" />
+                <circle cx="9" cy="12" r="2" />
+              </svg>
+            </div>
+            <span class="tag tag-autocam">CLI Multicámara</span>
+          </div>
+          <h2>AutoCam</h2>
+          <p>
+            Herramienta CLI en Python que sincroniza pistas multipista, detecta quién habla según <code>proyecto.json</code> (cámaras, imágenes aleatorias y reglas de corte) y genera proyectos <code>.kdenlive</code>, análisis o renders <code>.mp4</code>[span_1](start_span)[span_1](end_span).
+          </p>
+          <div class="cmd-box">./runautocam.sh /Kdenlive</div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-autocam" href="https://github.com/inddiaz/PodcastSuite" target="_blank" rel="noopener noreferrer">
+            Ver Repo en GitHub ↗
           </a>
         </div>
       </article>
