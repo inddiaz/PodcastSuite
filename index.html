@@ -6,20 +6,19 @@
   <title>PodcastSuite — Al Fin Tenemos Podcast</title>
   <style>
     :root {
-      --bg: #0b0813;
-      --surface: #141024;
-      --surface-2: #1c1633;
-      --border: #2d234d;
-      --border-glow: rgba(242, 189, 63, 0.45);
-      --text: #f7f6fc;
-      --muted: #b8b1d1;
+      --bg: #0c0716;
+      --booth: #160f29;
+      --booth-2: #1f153a;
+      --border: #372563;
+      --text: #fbf9ff;
+      --muted: #c4bce0;
       --purple: #513893;
-      --purple-light: #7c5dfa;
+      --purple-glow: #7e5cff;
       --gold: #f2bd3f;
-      --gold-deep: #d99b16;
+      --gold-bright: #ffd66b;
       --teal: #2e98ae;
-      --coral: #f97316;
-      --white: #ffffff;
+      --coral: #ff7a29;
+      --ink: #090611;
     }
 
     * {
@@ -31,24 +30,26 @@
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(ellipse 75% 45% at 50% -8%, rgba(81, 56, 147, 0.55), transparent 70%),
-        radial-gradient(circle at 88% 20%, rgba(242, 189, 63, 0.11), transparent 40%),
-        radial-gradient(circle at 12% 75%, rgba(46, 152, 174, 0.10), transparent 45%),
+        radial-gradient(circle at 50% -10%, rgba(126, 92, 255, 0.36), transparent 55%),
+        radial-gradient(circle at 88% 18%, rgba(242, 189, 63, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 85%, rgba(46, 152, 174, 0.14), transparent 42%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 36px 24px 56px;
+      padding: 32px 22px 52px;
       position: relative;
       overflow-x: hidden;
     }
 
-    /* Patrón sutil de puntos tipo cómic / broadcast */
+    /* Ondas suaves de fondo tipo señal de audio */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-      background-size: 22px 22px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
       pointer-events: none;
       z-index: 0;
     }
@@ -60,59 +61,65 @@
       z-index: 1;
     }
 
-    /* Barra superior tipo studio */
-    .top-strip {
+    /* Barra superior de cabina */
+    .booth-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
       margin-bottom: 14px;
-      padding: 0 4px;
-      font-size: 12px;
-      color: var(--muted);
+      padding: 0 6px;
     }
 
-    .live-pill {
+    .on-air {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-weight: 700;
-      color: var(--gold);
+      background: rgba(242, 189, 63, 0.14);
+      border: 1px solid rgba(242, 189, 63, 0.45);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
-      letter-spacing: 0.9px;
+      padding: 5px 12px;
+      border-radius: 999px;
     }
 
-    .live-dot {
+    .on-air-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 10px var(--gold);
-      animation: pulse 2s infinite;
+      background: #ff4d4d;
+      box-shadow: 0 0 10px #ff4d4d;
+      animation: blink 1.6s infinite;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.55; transform: scale(0.85); }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
 
-    /* Hero / Header principal */
+    .booth-note {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Cabecera principal estilo póster/consola del podcast */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 24px;
       flex-wrap: wrap;
-      background:
-        linear-gradient(125deg, rgba(81, 56, 147, 0.42) 0%, rgba(20, 16, 36, 0.94) 55%, rgba(242, 189, 63, 0.08) 100%);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 26px 30px;
+      background: linear-gradient(135deg, rgba(81, 56, 147, 0.52), rgba(22, 15, 41, 0.95));
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 28px;
       margin-bottom: 28px;
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 0 rgba(10, 6, 20, 0.85), 0 24px 48px rgba(0, 0, 0, 0.5);
     }
 
     .brand {
@@ -122,92 +129,68 @@
       flex-wrap: wrap;
     }
 
-    .logo-box {
-      width: 86px;
-      height: 86px;
-      border-radius: 20px;
+    .logo-frame {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
       overflow: hidden;
-      border: 2.5px solid var(--gold);
-      box-shadow:
-        0 0 0 4px rgba(81, 56, 147, 0.45),
-        0 12px 28px rgba(0, 0, 0, 0.5);
-      flex-shrink: 0;
+      border: 3px solid var(--gold);
       background: var(--purple);
-      transform: rotate(-2deg);
+      box-shadow: 5px 5px 0 var(--ink), 0 0 24px rgba(242, 189, 63, 0.25);
+      transform: rotate(-3deg);
       transition: transform 0.2s ease;
+      flex-shrink: 0;
     }
 
-    .logo-box:hover {
-      transform: rotate(0deg) scale(1.03);
+    .logo-frame:hover {
+      transform: rotate(0deg) scale(1.04);
     }
 
-    .logo-box img {
+    .logo-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .eyebrow {
-      font-size: 12px;
-      font-weight: 800;
+    .show-kicker {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.5px;
       color: var(--gold);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     h1 {
       font-size: clamp(1.65rem, 3vw, 2.2rem);
-      font-weight: 850;
+      font-weight: 900;
       letter-spacing: -0.02em;
-      line-height: 1.15;
-      color: var(--white);
+      line-height: 1.12;
+      color: var(--text);
       margin-bottom: 8px;
     }
 
-    .subtitle {
+    .tagline {
       color: var(--muted);
-      font-size: 0.97rem;
-      max-width: 620px;
-      line-height: 1.5;
+      font-size: 0.96rem;
+      max-width: 590px;
+      line-height: 1.48;
     }
 
-    .header-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
-    .pill-info {
+    .tab-badge {
       font-size: 12px;
-      font-weight: 700;
-      color: #1a1204;
-      background: linear-gradient(135deg, var(--gold), #ffd369);
-      padding: 8px 15px;
+      font-weight: 800;
+      color: var(--ink);
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      padding: 9px 16px;
       border-radius: 999px;
+      box-shadow: 3px 3px 0 var(--ink);
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(242, 189, 63, 0.25);
     }
 
-    .stats-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .mini-chip {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 8px;
-    }
-
-    /* Grid de 4 aplicaciones */
+    /* Tarjetas de herramientas */
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -217,9 +200,6 @@
     @media (max-width: 1060px) {
       .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .header-meta {
-        align-items: flex-start;
       }
     }
 
@@ -234,93 +214,61 @@
 
     .card {
       position: relative;
-      background: linear-gradient(180deg, rgba(28, 22, 51, 0.72) 0%, var(--surface) 45%);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px 22px 22px;
+      background: linear-gradient(180deg, var(--booth-2) 0%, var(--booth) 100%);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 20px 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 22px;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      overflow: hidden;
-    }
-
-    /* Barra superior de color por app */
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 4px;
-      background: var(--accent-color, var(--gold));
-      box-shadow: 0 0 18px var(--accent-color, var(--gold));
-    }
-
-    /* Resplandor ambiental en esquina */
-    .card::after {
-      content: "";
-      position: absolute;
-      top: -50px;
-      right: -50px;
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      background: var(--accent-color, var(--gold));
-      opacity: 0.06;
-      filter: blur(22px);
-      pointer-events: none;
-      transition: opacity 0.2s ease;
+      box-shadow: 0 8px 0 rgba(9, 6, 17, 0.85);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .card:hover {
       transform: translateY(-5px);
-      border-color: var(--accent-color, var(--gold));
-      box-shadow:
-        0 18px 38px rgba(0, 0, 0, 0.5),
-        0 0 0 1px rgba(255, 255, 255, 0.05);
-    }
-
-    .card:hover::after {
-      opacity: 0.14;
+      border-color: var(--card-accent);
+      box-shadow: 0 13px 0 rgba(9, 6, 17, 0.9), 0 18px 34px rgba(0, 0, 0, 0.5);
     }
 
     .card-escagraph {
-      --accent-color: var(--teal);
-      --tag-bg: rgba(46, 152, 174, 0.16);
-      --tag-fg: #8ce9fc;
-      --tag-bd: rgba(46, 152, 174, 0.38);
-      --btn-bg: linear-gradient(135deg, #38b2cc, #258296);
-      --btn-fg: #051317;
+      --card-accent: var(--teal);
+      --pill-bg: rgba(46, 152, 174, 0.18);
+      --pill-fg: #90ecff;
+      --pill-bd: rgba(46, 152, 174, 0.45);
+      --btn-bg: linear-gradient(180deg, #3ac0db, #25879c);
+      --btn-fg: #051418;
     }
 
     .card-subedit {
-      --accent-color: var(--purple-light);
-      --tag-bg: rgba(124, 93, 250, 0.18);
-      --tag-fg: #d0c4ff;
-      --tag-bd: rgba(124, 93, 250, 0.42);
-      --btn-bg: linear-gradient(135deg, #6b48e5, #4d2fb8);
+      --card-accent: var(--purple-glow);
+      --pill-bg: rgba(126, 92, 255, 0.2);
+      --pill-fg: #ddd4ff;
+      --pill-bd: rgba(126, 92, 255, 0.48);
+      --btn-bg: linear-gradient(180deg, #7450f5, #513893);
       --btn-fg: #ffffff;
     }
 
     .card-genassets {
-      --accent-color: var(--gold);
-      --tag-bg: rgba(242, 189, 63, 0.16);
-      --tag-fg: #ffd56b;
-      --tag-bd: rgba(242, 189, 63, 0.42);
-      --btn-bg: linear-gradient(135deg, #f7c852, #e0a319);
-      --btn-fg: #191102;
+      --card-accent: var(--gold);
+      --pill-bg: rgba(242, 189, 63, 0.18);
+      --pill-fg: #ffe085;
+      --pill-bd: rgba(242, 189, 63, 0.48);
+      --btn-bg: linear-gradient(180deg, #ffd466, #e6a619);
+      --btn-fg: #191002;
     }
 
     .card-autocam {
-      --accent-color: var(--coral);
-      --tag-bg: rgba(249, 115, 22, 0.16);
-      --tag-fg: #ffc08d;
-      --tag-bd: rgba(249, 115, 22, 0.42);
-      --btn-bg: linear-gradient(135deg, #fb8532, #dc5c09);
-      --btn-fg: #1b0a01;
+      --card-accent: var(--coral);
+      --pill-bg: rgba(255, 122, 41, 0.18);
+      --pill-fg: #ffc6a1;
+      --pill-bd: rgba(255, 122, 41, 0.48);
+      --btn-bg: linear-gradient(180deg, #ff8f47, #e05d0b);
+      --btn-fg: #1c0a01;
     }
 
-    .card-top {
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -328,234 +276,199 @@
       margin-bottom: 16px;
     }
 
-    .app-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+    .icon-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
       display: grid;
       place-items: center;
+      background: var(--pill-bg);
+      color: var(--pill-fg);
+      border: 1.5px solid var(--pill-bd);
+      box-shadow: 3px 3px 0 var(--ink);
       flex-shrink: 0;
-      background: var(--tag-bg);
-      color: var(--tag-fg);
-      border: 1px solid var(--tag-bd);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
-    .app-icon svg {
+    .icon-badge svg {
       width: 24px;
       height: 24px;
     }
 
-    .tag {
-      display: inline-block;
+    .role-pill {
       font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.7px;
       padding: 5px 10px;
       border-radius: 999px;
-      background: var(--tag-bg);
-      color: var(--tag-fg);
-      border: 1px solid var(--tag-bd);
+      background: var(--pill-bg);
+      color: var(--pill-fg);
+      border: 1px solid var(--pill-bd);
       text-align: center;
       line-height: 1.2;
     }
 
     .card h2 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--white);
+      font-size: 1.38rem;
+      font-weight: 900;
+      color: var(--text);
       margin-bottom: 10px;
-      letter-spacing: -0.01em;
     }
 
     .card p {
       color: var(--muted);
-      font-size: 0.91rem;
+      font-size: 0.92rem;
       line-height: 1.58;
-    }
-
-    .cmd-box {
-      margin-top: 14px;
-      background: #0b0814;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--coral);
-      border-radius: 9px;
-      padding: 9px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
-      color: #ffd0a6;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      text-decoration: none;
-      font-size: 0.93rem;
-      font-weight: 800;
+      gap: 6px;
+      width: 100%;
       padding: 12px 16px;
-      border-radius: 12px;
+      border-radius: 13px;
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 900;
       background: var(--btn-bg);
       color: var(--btn-fg);
-      width: 100%;
+      box-shadow: 0 4px 0 var(--ink);
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-      transition: filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
     .btn:hover {
       filter: brightness(1.08);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      transform: translateY(-1px);
     }
 
     .btn:active {
-      transform: translateY(1px);
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
     }
 
     footer {
       margin-top: 34px;
       text-align: center;
       font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
-      opacity: 0.75;
+      opacity: 0.8;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="top-strip">
-      <span class="live-pill"><span class="live-dot"></span>Al Fin Tenemos Podcast • Estudio &amp; Herramientas</span>
-      <span>Desarrollo independiente por módulo</span>
+    <div class="booth-bar">
+      <span class="on-air"><span class="on-air-dot"></span>Cabina Al Fin Tenemos Podcast</span>
+      <span class="booth-note">Módulos independientes • Pestaña nueva</span>
     </div>
 
     <header>
       <div class="brand">
-        <div class="logo-box">
+        <div class="logo-frame">
           <img src="Logo_stnd.jpg" alt="Logo Al Fin Tenemos Podcast" />
         </div>
         <div>
-          <div class="eyebrow">PodcastSuite</div>
-          <h1>Índice de Herramientas para Podcast</h1>
-          <p class="subtitle">
-            Escaletas, subtítulos, piezas gráficas y edición multicámara en un solo tablero. Cada acceso abre en una pestaña nueva.
+          <div class="show-kicker">Al Fin Tenemos Podcast • PodcastSuite</div>
+          <h1>Mesa de Herramientas del Podcast</h1>
+          <p class="tagline">
+            Tu set de apps para armar escaletas, cuadrar subtítulos, tirar overlays y automatizar cortes multicámara sin mezclar proyectos.
           </p>
         </div>
       </div>
-
-      <div class="header-meta">
-        <div class="pill-info">Siempre abre en pestaña nueva ↗</div>
-        <div class="stats-row">
-          <span class="mini-chip">4 Herramientas</span>
-          <span class="mini-chip">Web + Drive</span>
-        </div>
-      </div>
+      <div class="tab-badge">Siempre en pestaña nueva ↗</div>
     </header>
 
     <main class="grid">
       <article class="card card-escagraph">
         <div>
-          <div class="card-top">
-            <div class="app-icon" title="Ícono EscaGraph">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="6" r="2.5" />
-                <circle cx="18" cy="7" r="2.5" />
-                <circle cx="15" cy="18" r="2.5" />
-                <path d="M8.3 7.2l7.2.5M7.8 8.1l5.6 8M17.2 9.3l-1.5 6.4" />
+          <div class="card-head">
+            <div class="icon-badge" title="Ícono EscaGraph">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="2.6" />
+                <circle cx="18" cy="7" r="2.6" />
+                <circle cx="15" cy="18" r="2.6" />
+                <path d="M8.4 7.3l7 .5M7.9 8.3l5.5 7.8M17.2 9.4l-1.5 6.2" />
               </svg>
             </div>
-            <span class="tag">Escaletas &amp; Guion</span>
+            <span class="role-pill">Escaletas &amp; Guion</span>
           </div>
           <h2>EscaGraph</h2>
           <p>
-            Editor visual de nodos para estructurar y recorrer escaletas de episodios, exportar estructuras en JSON y generar imágenes.
+            Arma el mapa del episodio con nodos visuales, ordena bloques y temas al aire y exporta en JSON o imagen.
           </p>
         </div>
-        <div class="actions">
-          <a class="btn" href="https://escagraph.vercel.app/" target="_blank" rel="noopener noreferrer">
-            EscaGraph ↗
-          </a>
-        </div>
+        <a class="btn" href="https://escagraph.vercel.app/" target="_blank" rel="noopener noreferrer">
+          EscaGraph ↗
+        </a>
       </article>
 
       <article class="card card-subedit">
         <div>
-          <div class="card-top">
-            <div class="app-icon" title="Ícono SubEdit2">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="card-head">
+            <div class="icon-badge" title="Ícono SubEdit2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 11h2l2-5 4 10 3-7 2 2h5" />
                 <rect x="3" y="17" width="18" height="4" rx="1.5" />
               </svg>
             </div>
-            <span class="tag">Subtítulos &amp; Onda</span>
+            <span class="role-pill">Subtítulos &amp; Onda</span>
           </div>
           <h2>SubEdit2</h2>
           <p>
-            Estudio de edición y sincronización de subtítulos (.SRT / .VTT) con forma de onda, vista previa de video, historial y proyectos locales.
+            Ajusta subtítulos (.SRT / .VTT) sobre la forma de onda y el video del episodio, con deshacer/rehacer y guardado local.
           </p>
         </div>
-        <div class="actions">
-          <a class="btn" href="./subedit/" target="_blank" rel="noopener noreferrer">
-            SubEdit2 ↗
-          </a>
-        </div>
+        <a class="btn" href="./subedit/" target="_blank" rel="noopener noreferrer">
+          SubEdit2 ↗
+        </a>
       </article>
 
       <article class="card card-genassets">
         <div>
-          <div class="card-top">
-            <div class="app-icon" title="Ícono GenAssetts2">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="card-head">
+            <div class="icon-badge" title="Ícono GenAssetts2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="13" rx="2" />
                 <path d="M7 11h10M7 14h6" />
                 <path d="M3 20h18" />
               </svg>
             </div>
-            <span class="tag">Gráficos &amp; Overlays</span>
+            <span class="role-pill">Gráficos &amp; Overlays</span>
           </div>
           <h2>GenAssetts2</h2>
           <p>
-            Generador de lower thirds, placas de redes sociales/podcast y cintas de noticias con exportación en .WEBM transparente y PNG.
+            Saca lower thirds, placas de redes y plataformas de podcast o cintas de noticias en .WEBM transparente y PNG.
           </p>
         </div>
-        <div class="actions">
-          <a class="btn" href="./genassets/" target="_blank" rel="noopener noreferrer">
-            GenAssetts2 ↗
-          </a>
-        </div>
+        <a class="btn" href="./genassets/" target="_blank" rel="noopener noreferrer">
+          GenAssetts2 ↗
+        </a>
       </article>
 
       <article class="card card-autocam">
         <div>
-          <div class="card-top">
-            <div class="app-icon" title="Ícono AutoCam">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="card-head">
+            <div class="icon-badge" title="Ícono AutoCam">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15 10l5-3v10l-5-3v-4z" />
                 <rect x="3" y="6" width="12" height="12" rx="2" />
                 <circle cx="9" cy="12" r="2.2" />
               </svg>
             </div>
-            <span class="tag">CLI Multicámara</span>
+            <span class="role-pill">Corte Multicámara</span>
           </div>
           <h2>AutoCam</h2>
           <p>
-            Herramienta CLI en Python que sincroniza pistas multipista, analiza quién habla según proyecto.json (cámaras, imágenes aleatorias y reglas de corte) y genera proyectos .kdenlive, análisis o renders .mp4[span_4](start_span)[span_4](end_span).
+            Sincroniza pistas de audio y cámaras, cambia planos según quién habla y reglas de <code>proyecto.json</code>, y arma proyectos para Kdenlive o video final[span_3](start_span)[span_3](end_span).
           </p>
-          <div class="cmd-box">./runautocam.sh /Kdenlive</div>
         </div>
-        <div class="actions">
-          <a class="btn" href="https://drive.google.com/drive/folders/1sXHwbmyKHRh00KPM69hvPJPdlqq_K3ju" target="_blank" rel="noopener noreferrer">
-            AutoCam (Drive) ↗
-          </a>
-        </div>
+        <a class="btn" href="https://drive.google.com/drive/folders/1sXHwbmyKHRh00KPM69hvPJPdlqq_K3ju" target="_blank" rel="noopener noreferrer">
+          AutoCam (Drive) ↗
+        </a>
       </article>
     </main>
 
