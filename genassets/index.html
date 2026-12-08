@@ -1,4 +1,4 @@
-# Código fuente — Generador Lower Third, Redes & Cinta de Noticias v18
+# Código fuente — Generador Lower Third, Redes & Cinta de Noticias v20
 
 ```html
 <!DOCTYPE html>
@@ -6,7 +6,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v18 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v20 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -357,7 +357,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v18</span>
+      <span class="badge">v20</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -426,27 +426,20 @@
   <!-- ============ COLUMNA DERECHA: CONFIGURACIÓN ============ -->
   <div class="contenedor-paneles">
 
-    <!-- PANEL 0: PERFILES / PRESETS -->
+    <!-- PANEL 0: PERFIL (.JSON PORTABLE CON LOGO) -->
     <div class="panel">
       <div class="panel-titulo">
-        <span><span class="num">0</span>Perfiles / Presets Guardados (LocalStorage)</span>
-        <span class="nota">Guarda configuraciones recurrentes de conductores, invitados o cintas de noticias</span>
+        <span><span class="num">0</span>Perfil (.JSON con Logo incluido)</span>
+        <span class="nota">Guarda o abre tus configuraciones directamente como archivo local</span>
       </div>
       <div class="panel-cuerpo">
         <div class="campo">
-          <label>Seleccionar Perfil</label>
+          <label>Nombre del Perfil</label>
           <div class="fila-inline">
-            <select id="selPresets" onchange="cargarPresetSeleccionado()">
-              <option value="">-- Sin perfil seleccionado --</option>
-            </select>
-            <button class="btn-mini peligro" title="Eliminar perfil seleccionado" onclick="eliminarPreset()">🗑 Eliminar</button>
-          </div>
-        </div>
-        <div class="campo">
-          <label>Guardar Configuración Actual Como</label>
-          <div class="fila-inline">
-            <input type="text" id="inpNombrePreset" placeholder="Ej: Darío Principal, Noticiero...">
-            <button class="btn-mini primario" onclick="guardarPreset()">💾 Guardar Perfil</button>
+            <input type="text" id="inpNombrePerfil" placeholder="Ej: Darío Principal, Invitado, Noticiero...">
+            <button class="btn-mini primario" title="Descarga este perfil en un archivo .JSON (incluye el logo)" onclick="guardarPerfilArchivo()">💾 Guardar</button>
+            <button class="btn-mini" title="Abre un archivo de perfil .JSON guardado" onclick="document.getElementById('inpAbrirPerfilJSON').click()">📂 Abrir</button>
+            <input type="file" id="inpAbrirPerfilJSON" accept=".json,application/json" style="display:none" onchange="abrirPerfilArchivo(event)">
           </div>
         </div>
       </div>
@@ -773,7 +766,6 @@
   const estado = document.getElementById("estado");
   const FPS = 60;
   const PAD_SILENCIO = 0.25;
-  const STORAGE_KEY = "lt_generador_presets_v18";
 
   let animacionActiva = false;
 
@@ -1333,39 +1325,21 @@
     img.src = url;
   }
 
-  // --- GESTIÓN DE PRESETS EN LOCALSTORAGE ---
-  function obtenerPresetsGuardados() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    } catch {
-      return {};
-    }
+  // --- GESTIÓN DE PERFIL EN ARCHIVO .JSON ---
+  function aplicarLogoDesdeDataURL(dataURL) {
+    imagenLogoDataURL = dataURL;
+    const img = new Image();
+    img.onload = () => {
+      imagenLogoOriginal = img;
+      cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
+      dibujarEstatico(ultimoModoVista);
+    };
+    img.src = dataURL;
   }
 
-  function actualizarSelectPresets(seleccionarNombre = "") {
-    const sel = document.getElementById("selPresets");
-    const presets = obtenerPresetsGuardados();
-    sel.innerHTML = '<option value="">-- Sin perfil seleccionado --</option>';
-    Object.keys(presets).sort().forEach(nombre => {
-      const opt = document.createElement("option");
-      opt.value = nombre;
-      opt.textContent = nombre;
-      if (nombre === seleccionarNombre) opt.selected = true;
-      sel.appendChild(opt);
-    });
-  }
-
-  function guardarPreset() {
-    const nombreInput = document.getElementById("inpNombrePreset").value.trim();
-    const nombreSelect = document.getElementById("selPresets").value;
-    const nombre = nombreInput || nombreSelect;
-    if (!nombre) {
-      estado.innerText = "Escribe un nombre para guardar el perfil.";
-      return;
-    }
-
-    const presets = obtenerPresetsGuardados();
-    presets[nombre] = {
+  function capturarEstadoActualComoObjeto(nombrePerfil) {
+    return {
+      nombrePerfil: nombrePerfil,
       formato: document.getElementById("selFormato").value,
       bitrate: document.getElementById("selBitrate").value,
       animLT: document.getElementById("selAnimLT").value,
@@ -1416,21 +1390,14 @@
       szTicker: document.getElementById("inpSzTicker").value,
       modoDurTicker: document.getElementById("selModoDurTicker").value,
       segTicker: document.getElementById("inpSegTicker").value,
-      posTicker: document.getElementById("selPosTicker").value
+      posTicker: document.getElementById("selPosTicker").value,
+      logoDataURL: imagenLogoDataURL || null
     };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
-    document.getElementById("inpNombrePreset").value = "";
-    actualizarSelectPresets(nombre);
-    estado.innerText = `Perfil "${nombre}" guardado correctamente.`;
   }
 
-  function cargarPresetSeleccionado() {
-    const nombre = document.getElementById("selPresets").value;
-    if (!nombre) return;
-    const presets = obtenerPresetsGuardados();
-    const p = presets[nombre];
-    if (!p) return;
+  function aplicarObjetoPerfil(p, nombreFallback = "") {
+    const nombreFinal = (p.nombrePerfil || nombreFallback || "").trim();
+    document.getElementById("inpNombrePerfil").value = nombreFinal;
 
     document.getElementById("selFormato").value = p.formato || "1920x1080";
     document.getElementById("selBitrate").value = p.bitrate || "20000000";
@@ -1491,23 +1458,87 @@
     document.getElementById("inpSegTicker").value = p.segTicker ?? 10;
     document.getElementById("selPosTicker").value = p.posTicker || "abajo";
 
+    if (p.logoDataURL) {
+      aplicarLogoDesdeDataURL(p.logoDataURL);
+    } else {
+      quitarLogo();
+    }
+
     actualizarControlesAncho();
     actualizarControlesTicker();
     cambiarFormato();
-    estado.innerText = `Perfil "${nombre}" cargado.`;
   }
 
-  function eliminarPreset() {
-    const nombre = document.getElementById("selPresets").value;
+  function guardarPerfilArchivo() {
+    const inputNombre = document.getElementById("inpNombrePerfil");
+    let nombre = inputNombre.value.trim();
     if (!nombre) {
-      estado.innerText = "Selecciona un perfil de la lista para eliminarlo.";
-      return;
+      nombre = document.getElementById("inpTitulo").value.trim() || "perfil_lower_third";
+      inputNombre.value = nombre;
     }
-    const presets = obtenerPresetsGuardados();
-    delete presets[nombre];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
-    actualizarSelectPresets();
-    estado.innerText = `Perfil "${nombre}" eliminado.`;
+
+    const payload = {
+      app: "GeneradorLowerThird",
+      version: 20,
+      guardadoEn: new Date().toISOString(),
+      perfil: capturarEstadoActualComoObjeto(nombre)
+    };
+
+    const slug = nombre
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9_-]+/gi, "_")
+      .replace(/^_+|_+$/g, "")
+      .toLowerCase() || "perfil_lower_third";
+
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slug}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    estado.innerText = `Perfil "${nombre}" guardado como ${slug}.json (con logo incluido).`;
+  }
+
+  function abrirPerfilArchivo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const nombreArchivoSinExt = file.name.replace(/\.json$/i, "").replace(/_/g, " ");
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        let objPerfil = null;
+
+        if (data && typeof data === "object" && data.perfil && typeof data.perfil === "object") {
+          objPerfil = data.perfil;
+        } else if (data && typeof data === "object" && data.configuracionActual && typeof data.configuracionActual === "object") {
+          // Compatibilidad con respaldos v19
+          objPerfil = data.configuracionActual;
+        } else if (data && typeof data === "object" && data.perfiles && typeof data.perfiles === "object") {
+          const keys = Object.keys(data.perfiles);
+          if (keys.length > 0) {
+            objPerfil = { nombrePerfil: keys[0], ...data.perfiles[keys[0]] };
+          }
+        } else if (data && typeof data === "object" && ("titulo" in data || "colFondo" in data)) {
+          objPerfil = data;
+        }
+
+        if (!objPerfil) {
+          throw new Error("El archivo JSON no contiene un perfil válido.");
+        }
+
+        aplicarObjetoPerfil(objPerfil, nombreArchivoSinExt);
+        const nombreCargado = document.getElementById("inpNombrePerfil").value || nombreArchivoSinExt;
+        estado.innerText = `Perfil "${nombreCargado}" abierto correctamente.`;
+      } catch (err) {
+        estado.innerText = `Error al abrir perfil: ${err.message}`;
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsText(file);
   }
 
   function cambiarFormato() {
@@ -2548,10 +2579,11 @@
   }
 
   // Inicializar
-  actualizarSelectPresets();
   actualizarControlesAncho();
   actualizarControlesTicker();
   dibujarEstatico("lt");
 </script>
 </body>
 </html>
+
+```
