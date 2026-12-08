@@ -164,18 +164,18 @@
     }
 
     .app-icon {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 12px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .app-icon svg {
-      width: 22px;
-      height: 22px;
+      width: 23px;
+      height: 23px;
     }
 
     .card-escagraph {
@@ -335,7 +335,7 @@
           <div class="eyebrow">Al Fin Tenemos Podcast • PodcastSuite</div>
           <h1>Índice de Herramientas para Podcast</h1>
           <p class="subtitle">
-            Centro de trabajo para escaletas, subtítulos, piezas gráficas y edición multicámara. Las herramientas web abren en pestaña nueva manteniendo su desarrollo independiente.
+            Centro de trabajo para escaletas, subtítulos, piezas gráficas y edición multicámara. Cada herramienta cuenta con su propio ícono y se abre en pestaña nueva manteniendo su desarrollo independiente.
           </p>
         </div>
       </div>
@@ -346,7 +346,7 @@
       <article class="card card-escagraph">
         <div>
           <div class="card-top">
-            <div class="app-icon" aria-hidden="true">
+            <div class="app-icon" title="Ícono EscaGraph">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="6" cy="6" r="2.5" />
                 <circle cx="18" cy="7" r="2.5" />
@@ -358,7 +358,7 @@
           </div>
           <h2>EscaGraph</h2>
           <p>
-            Editor visual de nodos para estructurar y recorrer escaletas de episodios, exportar proyectos en JSON y generar imágenes.
+            Editor visual de nodos para estructurar y recorrer escaletas de episodios, exportar estructuras en JSON y generar imágenes.
           </p>
         </div>
         <div class="actions">
@@ -371,10 +371,10 @@
       <article class="card card-subedit">
         <div>
           <div class="card-top">
-            <div class="app-icon" aria-hidden="true">
+            <div class="app-icon" title="Ícono SubEdit2">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12h2l2-5 4 10 3-7 2 2h5" />
-                <rect x="3" y="18" width="18" height="3" rx="1.5" />
+                <path d="M3 11h2l2-5 4 10 3-7 2 2h5" />
+                <rect x="3" y="17" width="18" height="4" rx="1.5" />
               </svg>
             </div>
             <span class="tag tag-subedit">Subtítulos &amp; Onda</span>
@@ -394,10 +394,10 @@
       <article class="card card-genassets">
         <div>
           <div class="card-top">
-            <div class="app-icon" aria-hidden="true">
+            <div class="app-icon" title="Ícono GenAssetts2">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="14" rx="2" />
-                <path d="M7 14h10M7 11h6" />
+                <rect x="3" y="4" width="18" height="13" rx="2" />
+                <path d="M7 11h10M7 14h6" />
                 <path d="M3 20h18" />
               </svg>
             </div>
@@ -418,24 +418,24 @@
       <article class="card card-autocam">
         <div>
           <div class="card-top">
-            <div class="app-icon" aria-hidden="true">
+            <div class="app-icon" title="Ícono AutoCam">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15 10l5-3v10l-5-3v-4z" />
                 <rect x="3" y="6" width="12" height="12" rx="2" />
-                <circle cx="9" cy="12" r="2" />
+                <circle cx="9" cy="12" r="2.2" />
               </svg>
             </div>
             <span class="tag tag-autocam">CLI Multicámara</span>
           </div>
           <h2>AutoCam</h2>
           <p>
-            Herramienta CLI en Python que sincroniza pistas multipista, detecta quién habla según <code>proyecto.json</code> (cámaras, imágenes aleatorias y reglas de corte) y genera proyectos <code>.kdenlive</code>, análisis o renders <code>.mp4</code>[span_1](start_span)[span_1](end_span).
+            Herramienta CLI en Python que sincroniza pistas multipista, detecta quién habla según <code>proyecto.json</code> (cámaras, imágenes aleatorias y reglas de corte) y genera proyectos <code>.kdenlive</code>, análisis o renders <code>.mp4</code>[span_0](start_span)[span_0](end_span).
           </p>
           <div class="cmd-box">./runautocam.sh /Kdenlive</div>
         </div>
         <div class="actions">
-          <a class="btn btn-autocam" href="https://github.com/inddiaz/PodcastSuite" target="_blank" rel="noopener noreferrer">
-            Ver Repo en GitHub ↗
+          <a class="btn btn-autocam" href="https://drive.google.com/drive/folders/1sXHwbmyKHRh00KPM69hvPJPdlqq_K3ju" target="_blank" rel="noopener noreferrer">
+            Abrir AutoCam en Drive ↗
           </a>
         </div>
       </article>
