@@ -7,9 +7,9 @@
   <style>
     :root {
       --bg: #0c0716;
-      --booth: #160f29;
-      --booth-2: #1f153a;
-      --border: #372563;
+      --booth: rgba(22, 15, 41, 0.88);
+      --booth-2: rgba(31, 21, 58, 0.92);
+      --border: #3c276e;
       --text: #fbf9ff;
       --muted: #c4bce0;
       --purple: #513893;
@@ -30,10 +30,9 @@
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 50% -10%, rgba(126, 92, 255, 0.36), transparent 55%),
-        radial-gradient(circle at 88% 18%, rgba(242, 189, 63, 0.14), transparent 38%),
-        radial-gradient(circle at 12% 85%, rgba(46, 152, 174, 0.14), transparent 42%),
-        var(--bg);
+        linear-gradient(135deg, rgba(12, 7, 22, 0.88) 0%, rgba(15, 9, 32, 0.95) 100%),
+        url('bg_collage.jpg') no-repeat center center fixed;
+      background-size: cover;
       color: var(--text);
       min-height: 100vh;
       padding: 32px 22px 68px;
@@ -41,14 +40,24 @@
       overflow-x: hidden;
     }
 
-    /* Grilla sutil de estudio */
+    /* Overlay dinámico sobre el fondo */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 20%, rgba(12, 7, 22, 0.85) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Grilla de audio de fondo */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
       background-size: 36px 36px;
       pointer-events: none;
       z-index: 0;
@@ -60,13 +69,13 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 150px;
+      height: 120px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
       gap: 6px;
       padding: 0 18px;
-      opacity: 0.16;
+      opacity: 0.14;
       pointer-events: none;
       z-index: 0;
       mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 95%);
@@ -107,7 +116,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(242, 189, 63, 0.14);
+      background: rgba(242, 189, 63, 0.16);
       border: 1px solid rgba(242, 189, 63, 0.45);
       color: var(--gold-bright);
       font-size: 11px;
@@ -116,6 +125,7 @@
       text-transform: uppercase;
       padding: 5px 12px;
       border-radius: 999px;
+      box-shadow: 0 0 15px rgba(242, 189, 63, 0.2);
     }
 
     .on-air-dot {
@@ -135,7 +145,8 @@
     .booth-note {
       font-size: 12px;
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 600;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
     }
 
     /* Cabecera principal estilo póster/consola del podcast */
@@ -145,12 +156,14 @@
       justify-content: space-between;
       gap: 24px;
       flex-wrap: wrap;
-      background: linear-gradient(135deg, rgba(81, 56, 147, 0.52), rgba(22, 15, 41, 0.95));
+      background: linear-gradient(135deg, rgba(81, 56, 147, 0.65), rgba(22, 15, 41, 0.96));
       border: 2px solid var(--border);
       border-radius: 24px;
       padding: 24px 28px;
       margin-bottom: 28px;
-      box-shadow: 0 12px 0 rgba(10, 6, 20, 0.85), 0 24px 48px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 12px 0 rgba(10, 6, 20, 0.85), 0 24px 48px rgba(0, 0, 0, 0.6);
     }
 
     .brand {
@@ -167,7 +180,7 @@
       overflow: hidden;
       border: 3px solid var(--gold);
       background: var(--purple);
-      box-shadow: 5px 5px 0 var(--ink), 0 0 24px rgba(242, 189, 63, 0.25);
+      box-shadow: 5px 5px 0 var(--ink), 0 0 24px rgba(242, 189, 63, 0.3);
       transform: rotate(-3deg);
       transition: transform 0.2s ease;
       flex-shrink: 0;
@@ -253,48 +266,50 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 22px;
-      box-shadow: 0 8px 0 rgba(9, 6, 17, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 0 rgba(9, 6, 17, 0.85), 0 12px 24px rgba(0, 0, 0, 0.4);
       transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .card:hover {
       transform: translateY(-5px);
       border-color: var(--card-accent);
-      box-shadow: 0 13px 0 rgba(9, 6, 17, 0.9), 0 18px 34px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 13px 0 rgba(9, 6, 17, 0.9), 0 18px 34px rgba(0, 0, 0, 0.6);
     }
 
     .card-escagraph {
       --card-accent: var(--teal);
-      --pill-bg: rgba(46, 152, 174, 0.18);
+      --pill-bg: rgba(46, 152, 174, 0.22);
       --pill-fg: #90ecff;
-      --pill-bd: rgba(46, 152, 174, 0.45);
+      --pill-bd: rgba(46, 152, 174, 0.55);
       --btn-bg: linear-gradient(180deg, #3ac0db, #25879c);
       --btn-fg: #051418;
     }
 
     .card-subedit {
       --card-accent: var(--purple-glow);
-      --pill-bg: rgba(126, 92, 255, 0.2);
+      --pill-bg: rgba(126, 92, 255, 0.25);
       --pill-fg: #ddd4ff;
-      --pill-bd: rgba(126, 92, 255, 0.48);
+      --pill-bd: rgba(126, 92, 255, 0.55);
       --btn-bg: linear-gradient(180deg, #7450f5, #513893);
       --btn-fg: #ffffff;
     }
 
     .card-genassets {
       --card-accent: var(--gold);
-      --pill-bg: rgba(242, 189, 63, 0.18);
+      --pill-bg: rgba(242, 189, 63, 0.22);
       --pill-fg: #ffe085;
-      --pill-bd: rgba(242, 189, 63, 0.48);
+      --pill-bd: rgba(242, 189, 63, 0.55);
       --btn-bg: linear-gradient(180deg, #ffd466, #e6a619);
       --btn-fg: #191002;
     }
 
     .card-autocam {
       --card-accent: var(--coral);
-      --pill-bg: rgba(255, 122, 41, 0.18);
+      --pill-bg: rgba(255, 122, 41, 0.22);
       --pill-fg: #ffc6a1;
-      --pill-bd: rgba(255, 122, 41, 0.48);
+      --pill-bd: rgba(255, 122, 41, 0.55);
       --btn-bg: linear-gradient(180deg, #ff8f47, #e05d0b);
       --btn-fg: #1c0a01;
     }
@@ -344,12 +359,14 @@
       font-weight: 900;
       color: var(--text);
       margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
     }
 
     .card p {
       color: var(--muted);
       font-size: 0.92rem;
       line-height: 1.58;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     }
 
     .btn {
@@ -386,7 +403,8 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--muted);
-      opacity: 0.8;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      opacity: 0.9;
     }
   </style>
 </head>
@@ -527,7 +545,7 @@
           </div>
           <h2>AutoCam</h2>
           <p>
-            Sincroniza pistas de audio y cámaras, cambia planos según quién habla y reglas de proyecto.json, y arma proyectos para Kdenlive o video final[span_2](start_span)[span_2](end_span).
+            Sincroniza pistas de audio y cámaras, cambia planos según quién habla y reglas de proyecto.json, y arma proyectos para Kdenlive o video final.
           </p>
         </div>
         <a class="btn" href="https://drive.google.com/drive/folders/1sXHwbmyKHRh00KPM69hvPJPdlqq_K3ju" target="_blank" rel="noopener noreferrer">
