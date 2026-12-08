@@ -10,7 +10,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v28 || DDV 2026 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v29 || DDV 2026 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -677,7 +677,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v28 || DDV 2026</span>
+      <span class="badge">v29 || DDV 2026</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -1173,22 +1173,34 @@
 
   let imagenFondoPrueba = null;
   let nombreFondoPrueba = "";
+  let imagenFondoPruebaDataURL = null;
+
+  function aplicarFondoPruebaDesdeDataURL(dataURL, nombreArchivo = "fondo_prueba") {
+    if (!dataURL) {
+      quitarFondoPrueba();
+      return;
+    }
+    imagenFondoPruebaDataURL = dataURL;
+    nombreFondoPrueba = nombreArchivo || "fondo_prueba";
+    const img = new Image();
+    img.onload = () => {
+      imagenFondoPrueba = img;
+      const lbl = document.getElementById("lblFondoPrueba");
+      if (lbl) lbl.innerText = nombreFondoPrueba;
+      dibujarEstatico(ultimoModoVista);
+    };
+    img.src = dataURL;
+  }
 
   function cargarFondoPrueba(e) {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        imagenFondoPrueba = img;
-        nombreFondoPrueba = file.name;
-        const lbl = document.getElementById("lblFondoPrueba");
-        if (lbl) lbl.innerText = nombreFondoPrueba;
-        dibujarEstatico(ultimoModoVista);
-        estado.innerText = `Fondo de prueba "${nombreFondoPrueba}" cargado (solo visible en vista previa).`;
-      };
-      img.src = ev.target.result;
+      const dataURL = ev.target.result;
+      const nombre = file.name;
+      aplicarFondoPruebaDesdeDataURL(dataURL, nombre);
+      estado.innerText = `Fondo de prueba "${nombre}" cargado (solo visible en vista previa e incluido en el perfil .JSON).`;
     };
     reader.readAsDataURL(file);
     e.target.value = "";
@@ -1197,6 +1209,7 @@
   function quitarFondoPrueba() {
     imagenFondoPrueba = null;
     nombreFondoPrueba = "";
+    imagenFondoPruebaDataURL = null;
     const inp = document.getElementById("inpFondoPrueba");
     if (inp) inp.value = "";
     const lbl = document.getElementById("lblFondoPrueba");
@@ -1847,7 +1860,9 @@
       modoDurTicker: document.getElementById("selModoDurTicker").value,
       segTicker: document.getElementById("inpSegTicker").value,
       posTicker: document.getElementById("selPosTicker").value,
-      logoDataURL: imagenLogoDataURL || null
+      logoDataURL: imagenLogoDataURL || null,
+      fondoPruebaDataURL: imagenFondoPruebaDataURL || null,
+      fondoPruebaNombre: nombreFondoPrueba || ""
     };
   }
 
@@ -1918,6 +1933,12 @@
       aplicarLogoDesdeDataURL(p.logoDataURL);
     } else {
       quitarLogo();
+    }
+
+    if (p.fondoPruebaDataURL) {
+      aplicarFondoPruebaDesdeDataURL(p.fondoPruebaDataURL, p.fondoPruebaNombre || "fondo_prueba");
+    } else {
+      quitarFondoPrueba();
     }
 
     actualizarControlesAncho();
