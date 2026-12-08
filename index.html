@@ -36,12 +36,12 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 32px 22px 52px;
+      padding: 32px 22px 68px;
       position: relative;
       overflow-x: hidden;
     }
 
-    /* Ondas suaves de fondo tipo señal de audio */
+    /* Grilla sutil de estudio */
     body::before {
       content: "";
       position: fixed;
@@ -52,6 +52,37 @@
       background-size: 36px 36px;
       pointer-events: none;
       z-index: 0;
+    }
+
+    /* Ecualizador decorativo inferior */
+    .bg-eq {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 150px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 18px;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 95%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 95%);
+    }
+
+    .bg-eq span {
+      flex: 1;
+      max-width: 14px;
+      height: var(--h, 40%);
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(to top, var(--purple-glow), var(--gold));
+    }
+
+    .bg-eq span:nth-child(3n) {
+      background: linear-gradient(to top, var(--teal), var(--gold-bright));
     }
 
     .container {
@@ -360,6 +391,39 @@
   </style>
 </head>
 <body>
+  <div class="bg-eq" aria-hidden="true">
+    <span style="--h: 28%"></span>
+    <span style="--h: 45%"></span>
+    <span style="--h: 64%"></span>
+    <span style="--h: 38%"></span>
+    <span style="--h: 82%"></span>
+    <span style="--h: 55%"></span>
+    <span style="--h: 92%"></span>
+    <span style="--h: 68%"></span>
+    <span style="--h: 44%"></span>
+    <span style="--h: 76%"></span>
+    <span style="--h: 96%"></span>
+    <span style="--h: 62%"></span>
+    <span style="--h: 84%"></span>
+    <span style="--h: 49%"></span>
+    <span style="--h: 71%"></span>
+    <span style="--h: 88%"></span>
+    <span style="--h: 52%"></span>
+    <span style="--h: 94%"></span>
+    <span style="--h: 66%"></span>
+    <span style="--h: 41%"></span>
+    <span style="--h: 78%"></span>
+    <span style="--h: 58%"></span>
+    <span style="--h: 85%"></span>
+    <span style="--h: 46%"></span>
+    <span style="--h: 69%"></span>
+    <span style="--h: 51%"></span>
+    <span style="--h: 35%"></span>
+    <span style="--h: 60%"></span>
+    <span style="--h: 42%"></span>
+    <span style="--h: 26%"></span>
+  </div>
+
   <div class="container">
     <div class="booth-bar">
       <span class="on-air"><span class="on-air-dot"></span>Cabina Al Fin Tenemos Podcast</span>
@@ -463,7 +527,7 @@
           </div>
           <h2>AutoCam</h2>
           <p>
-            Sincroniza pistas de audio y cámaras, cambia planos según quién habla y reglas de <code>proyecto.json</code>, y arma proyectos para Kdenlive o video final[span_3](start_span)[span_3](end_span).
+            Sincroniza pistas de audio y cámaras, cambia planos según quién habla y reglas de proyecto.json, y arma proyectos para Kdenlive o video final[span_2](start_span)[span_2](end_span).
           </p>
         </div>
         <a class="btn" href="https://drive.google.com/drive/folders/1sXHwbmyKHRh00KPM69hvPJPdlqq_K3ju" target="_blank" rel="noopener noreferrer">
