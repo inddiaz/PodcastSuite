@@ -10,7 +10,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v31 || DDV 2026 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v33 || DDV 2026 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -694,7 +694,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v31 || DDV 2026</span>
+      <span class="badge">v33 || DDV 2026</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -810,6 +810,15 @@
               <option value="ascenso">4. Ascenso Suave (Abajo → Arriba)</option>
               <option value="elastico">5. Impulso Elástico (Rebote Suave)</option>
               <option value="escala">6. Escala Cinemática (Zoom + Fade)</option>
+            </select>
+          </div>
+          <div class="campo full">
+            <label>Tipografía de Textos</label>
+            <select id="selTipografia" onchange="dibujarEstatico()">
+              <option value="limpia" selected>Limpia (Inter / Segoe UI / System Sans)</option>
+              <option value="condensada">Condensada / Impacto (Arial Narrow / Impact / Condensed)</option>
+              <option value="geometrica">Geométrica (Trebuchet MS / Futura / Century Gothic)</option>
+              <option value="monospace">Monospace (ui-monospace / Consolas / Courier New)</option>
             </select>
           </div>
         </div>
@@ -1436,6 +1445,43 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
+
+  // --- SELECTOR DE TIPOGRAFÍA (PUNTO 2) ---
+  function obtenerFamiliaTipografica() {
+    const sel = document.getElementById("selTipografia");
+    const estilo = sel ? sel.value : "limpia";
+    if (estilo === "condensada") {
+      return {
+        id: "condensada",
+        canvasStack: "'Arial Narrow', 'Roboto Condensed', Impact, 'Segoe UI', sans-serif",
+        svgStack: "Arial Narrow, Roboto Condensed, Impact, Segoe UI, sans-serif",
+        etiquetaStack: "Impact, Arial Narrow, 'Segoe UI', sans-serif"
+      };
+    }
+    if (estilo === "geometrica") {
+      return {
+        id: "geometrica",
+        canvasStack: "'Trebuchet MS', 'Century Gothic', Futura, 'Segoe UI', sans-serif",
+        svgStack: "Trebuchet MS, Century Gothic, Futura, Segoe UI, sans-serif",
+        etiquetaStack: "Trebuchet MS, Century Gothic, 'Segoe UI', sans-serif"
+      };
+    }
+    if (estilo === "monospace") {
+      return {
+        id: "monospace",
+        canvasStack: "ui-monospace, Consolas, 'Liberation Mono', 'Courier New', monospace",
+        svgStack: "ui-monospace, Consolas, Liberation Mono, Courier New, monospace",
+        etiquetaStack: "ui-monospace, Consolas, Courier New, monospace"
+      };
+    }
+    return {
+      id: "limpia",
+      canvasStack: "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif",
+      svgStack: "Inter, Segoe UI, system-ui, Roboto, Arial, sans-serif",
+      etiquetaStack: "Inter, Segoe UI, system-ui, Arial, sans-serif"
+    };
+  }
+
   function escaparXML(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -1687,12 +1733,133 @@
     ctx.restore();
   }
 
+  // --- MOTOR SVG + SUPERSAMPLING 2X PARA SOLO REDES (PUNTO 1) ---
+  let cacheSVGRSPills = { key: "", items: [] };
+
+  function construirClaveSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d) {
+    return JSON.stringify({
+      items: items.map(it => ({ iconos: it.iconos, texto: it.texto, ancho: it.ancho, anchoIconos: it.anchoIconos })),
+      tipografia: d.tipografia.id, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc,
+      colFondo: d.colFondo, opacidad: d.opacidad, colAcento: d.colAcento, colTitulo: d.colTitulo,
+      sombraBlur: d.sombraBlur, factorRes: d.factorRes,
+      tieneIconoCustom: !!imagenIconoCustomDataURL,
+      iconoCustomLen: imagenIconoCustomDataURL ? imagenIconoCustomDataURL.length : 0
+    });
+  }
+
+  function actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d, callbackListo = null) {
+    const key = construirClaveSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d);
+    if (cacheSVGRSPills.key === key && cacheSVGRSPills.items.length === items.length) {
+      if (callbackListo) callbackListo();
+      return;
+    }
+
+    if (!items.length) {
+      cacheSVGRSPills = { key, items: [] };
+      if (callbackListo) callbackListo();
+      return;
+    }
+
+    const shadowR = Math.round(d.sombraBlur * 0.8);
+    const shadowOffY = Math.round(d.sombraBlur * 0.25);
+    const pad = Math.max(24, Math.ceil(shadowR * 2.2) + Math.abs(shadowOffY) + 8);
+    const strokeW = Math.max(2, Math.round(2 * d.factorRes));
+    const rxPill = Math.round(altoPildora / 2);
+    const yTextoPill = Math.round(padY + iconSize * 0.78);
+
+    const renderedItems = new Array(items.length);
+    let pendientes = items.length;
+
+    items.forEach((it, idx) => {
+      const totalW = it.ancho + pad * 2;
+      const totalH = altoPildora + pad * 2;
+
+      let iconosSVG = "";
+      it.iconos.forEach((tipoIcono, idxIcon) => {
+        const ix = padX + idxIcon * (iconSize + gapIcono);
+        iconosSVG += generarIconoSVG(tipoIcono, ix, padY, iconSize);
+      });
+
+      const shadowFilter = d.sombraBlur > 0
+        ? `<filter id="rsShadow_${idx}" x="-35%" y="-35%" width="170%" height="170%">
+             <feDropShadow dx="0" dy="${shadowOffY}" stdDeviation="${(shadowR * 0.5).toFixed(2)}" flood-color="#000000" flood-opacity="0.52"/>
+           </filter>`
+        : `<filter id="rsShadow_${idx}"></filter>`;
+
+      const textShadowFilter = `
+        <filter id="rsTxtShadow_${idx}" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="${Math.max(1, Math.round(1.4 * d.factorRes))}" stdDeviation="${Math.max(0.7, 1.0 * d.factorRes).toFixed(2)}" flood-color="#000000" flood-opacity="0.45"/>
+        </filter>
+      `;
+
+      const xTxtItem = padX + it.anchoIconos + Math.round(10 * esc);
+
+      const svgString = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}"
+             text-rendering="geometricPrecision" shape-rendering="geometricPrecision" image-rendering="optimizeQuality">
+          <defs>
+            ${shadowFilter}
+            ${textShadowFilter}
+            <clipPath id="rsClip_${idx}">
+              <rect x="0" y="0" width="${it.ancho}" height="${altoPildora}" rx="${rxPill}" ry="${rxPill}"/>
+            </clipPath>
+          </defs>
+          <g transform="translate(${pad}, ${pad})">
+            <rect x="0" y="0" width="${it.ancho}" height="${altoPildora}" rx="${rxPill}" ry="${rxPill}"
+                  fill="${hexToRgba(d.colFondo, d.opacidad)}" filter="url(#rsShadow_${idx})"/>
+            <g clip-path="url(#rsClip_${idx})">
+              ${iconosSVG}
+              <text x="${xTxtItem}" y="${yTextoPill}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="700" font-size="${fontSize}px" fill="${d.colTitulo}" filter="url(#rsTxtShadow_${idx})">${escaparXML(it.texto)}</text>
+            </g>
+            <rect x="0" y="0" width="${it.ancho}" height="${altoPildora}" rx="${rxPill}" ry="${rxPill}"
+                  fill="none" stroke="${d.colAcento}" stroke-width="${strokeW}"/>
+          </g>
+        </svg>
+      `;
+
+      const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const ss = 2;
+        const hiCanvas = document.createElement("canvas");
+        hiCanvas.width = totalW * ss;
+        hiCanvas.height = totalH * ss;
+        const hiCtx = hiCanvas.getContext("2d");
+        hiCtx.imageSmoothingEnabled = true;
+        hiCtx.imageSmoothingQuality = "high";
+        hiCtx.drawImage(img, 0, 0, totalW * ss, totalH * ss);
+
+        const finalCanvas = document.createElement("canvas");
+        finalCanvas.width = totalW;
+        finalCanvas.height = totalH;
+        const fCtx = finalCanvas.getContext("2d");
+        fCtx.imageSmoothingEnabled = true;
+        fCtx.imageSmoothingQuality = "high";
+        fCtx.drawImage(hiCanvas, 0, 0, totalW * ss, totalH * ss, 0, 0, totalW, totalH);
+
+        URL.revokeObjectURL(url);
+        renderedItems[idx] = { canvas: finalCanvas, pad, w: it.ancho, h: altoPildora };
+        pendientes -= 1;
+        if (pendientes === 0) {
+          cacheSVGRSPills = { key, items: renderedItems };
+          if (!animacionActiva && ultimoModoVista === "rs") {
+            const tMid = PAD_SILENCIO + d.durAnim + 0.1;
+            dibujarFrameRS(tMid, d);
+          }
+          if (callbackListo) callbackListo();
+        }
+      };
+      img.src = url;
+    });
+  }
+
   // --- GENERADOR DE TARJETA LT EN SVG CON GEOMETRICPRECISION + SUPERSAMPLING 2X ---
   function construirClaveSVG(d) {
     return JSON.stringify({
       w: d.anchoBarra, h: d.altoBarra, animLT: d.animLT,
       sobre: d.sobre, titulo: d.titulo, sub: d.sub,
-      szSobre: d.szSobre, szTitulo: d.szTitulo, szSub: d.szSub,
+      tipografia: d.tipografia.id, szSobre: d.szSobre, szTitulo: d.szTitulo, szSub: d.szSub,
       ySobre: d.ySobre, yTitulo: d.yTitulo, ySub: d.ySub, yInicioRedes: d.yInicioRedes,
       colFondo: d.colFondo, opacidad: d.opacidad, colAcento: d.colAcento,
       colSobre: d.colSobre, colTitulo: d.colTitulo, colSub: d.colSub,
@@ -1730,7 +1897,7 @@
           });
           curX += r.anchoIconos + Math.round(8 * d.factorRes);
           const yTextRed = Math.round(curY + d.iconSizeLT * 0.78);
-          redesSVG += `<text x="${curX}" y="${yTextRed}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="700" font-size="${d.fontSizeRedLT}px" fill="#f4f4f5" filter="url(#txtShadow)">${escaparXML(r.texto)}</text>`;
+          redesSVG += `<text x="${curX}" y="${yTextRed}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="700" font-size="${d.fontSizeRedLT}px" fill="#f4f4f5" filter="url(#txtShadow)">${escaparXML(r.texto)}</text>`;
           curX += Math.ceil(ctx.measureText(r.texto).width) + d.gapRedX;
         });
         curY += d.altoFilaRed + d.gapRedY;
@@ -1767,15 +1934,15 @@
     const strokeW = Math.max(1, (1.5 * d.factorRes)).toFixed(2);
 
     const textoSobreSVG = d.sobre.trim()
-      ? `<text x="${xTexto}" y="${d.ySobre}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="700" font-size="${d.szSobre}px" letter-spacing="0.4px" fill="${d.colSobre}" filter="url(#txtShadow)">${escaparXML(d.sobre)}</text>`
+      ? `<text x="${xTexto}" y="${d.ySobre}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="700" font-size="${d.szSobre}px" letter-spacing="0.4px" fill="${d.colSobre}" filter="url(#txtShadow)">${escaparXML(d.sobre)}</text>`
       : "";
 
     const textoTituloSVG = d.titulo.trim()
-      ? `<text x="${xTexto}" y="${d.yTitulo}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="800" font-size="${d.szTitulo}px" fill="${d.colTitulo}" filter="url(#txtShadow)">${escaparXML(d.titulo)}</text>`
+      ? `<text x="${xTexto}" y="${d.yTitulo}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="800" font-size="${d.szTitulo}px" fill="${d.colTitulo}" filter="url(#txtShadow)">${escaparXML(d.titulo)}</text>`
       : "";
 
     const textoSubSVG = d.sub.trim()
-      ? `<text x="${xTexto}" y="${d.ySub}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="600" font-size="${d.szSub}px" fill="${d.colSub}" filter="url(#txtShadow)">${escaparXML(d.sub)}</text>`
+      ? `<text x="${xTexto}" y="${d.ySub}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="600" font-size="${d.szSub}px" fill="${d.colSub}" filter="url(#txtShadow)">${escaparXML(d.sub)}</text>`
       : "";
 
     const svgString = `
@@ -1842,7 +2009,7 @@
   function actualizarCacheSVGTicker(d, callbackListo = null) {
     const tk = d.ticker;
     const key = JSON.stringify({
-      texto: tk.texto, sz: tk.szTexto, col: d.colTitulo, h: tk.altoBarra, factorRes: d.factorRes
+      tipografia: d.tipografia.id, texto: tk.texto, sz: tk.szTexto, col: d.colTitulo, h: tk.altoBarra, factorRes: d.factorRes
     });
 
     if (cacheSVGTickerStrip.key === key && cacheSVGTickerStrip.canvas) {
@@ -1862,7 +2029,7 @@
             <feDropShadow dx="0" dy="${Math.max(1, Math.round(1.5 * d.factorRes))}" stdDeviation="${Math.max(0.8, 1.0 * d.factorRes).toFixed(2)}" flood-color="#000000" flood-opacity="0.45"/>
           </filter>
         </defs>
-        <text x="10" y="${yText}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="700" font-size="${tk.szTexto}px" letter-spacing="0.5px" fill="${d.colTitulo}" filter="url(#tkTxtShadow)">${escaparXML(tk.texto)}</text>
+        <text x="10" y="${yText}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="700" font-size="${tk.szTexto}px" letter-spacing="0.5px" fill="${d.colTitulo}" filter="url(#tkTxtShadow)">${escaparXML(tk.texto)}</text>
       </svg>
     `;
 
@@ -1916,6 +2083,7 @@
       nombrePerfil: nombrePerfil,
       formato: document.getElementById("selFormato").value,
       bitrate: document.getElementById("selBitrate").value,
+      tipografia: document.getElementById("selTipografia").value,
       animLT: document.getElementById("selAnimLT").value,
       sobre: document.getElementById("inpSobre").value,
       szSobre: document.getElementById("inpSzSobre").value,
@@ -1980,6 +2148,7 @@
 
     document.getElementById("selFormato").value = p.formato || "1920x1080";
     document.getElementById("selBitrate").value = p.bitrate || "20000000";
+    document.getElementById("selTipografia").value = p.tipografia || "limpia";
     document.getElementById("selAnimLT").value = p.animLT || "barrido";
     document.getElementById("inpSobre").value = p.sobre ?? "";
     document.getElementById("inpSzSobre").value = p.szSobre ?? 24;
@@ -2250,6 +2419,7 @@
 
   function obtenerParametros() {
     const esVertical = canvas.height > canvas.width;
+    const tipografia = obtenerFamiliaTipografica();
     const ladoCorto = Math.min(canvas.width, canvas.height);
     const factorRes = ladoCorto / 1080;
 
@@ -2292,9 +2462,9 @@
     const szTitulo = Math.round(baseSzTitulo * factorRes);
     const szSub = Math.round(baseSzSub * factorRes);
 
-    const fontSobre = `700 ${szSobre}px 'Segoe UI', Arial, sans-serif`;
-    const fontTitulo = `800 ${szTitulo}px 'Segoe UI', Arial, sans-serif`;
-    const fontSub = `600 ${szSub}px 'Segoe UI', Arial, sans-serif`;
+    const fontSobre = `700 ${szSobre}px ${tipografia.canvasStack}`;
+    const fontTitulo = `800 ${szTitulo}px ${tipografia.canvasStack}`;
+    const fontSub = `600 ${szSub}px ${tipografia.canvasStack}`;
 
     ctx.font = fontSobre;
     const wSobre = sobre.trim() ? Math.ceil(ctx.measureText(sobre).width) : 0;
@@ -2305,7 +2475,7 @@
 
     const iconSizeLT = Math.max(16, Math.round(26 * escalaRedes));
     const fontSizeRedLT = Math.max(14, Math.round(21 * escalaRedes));
-    const fontRedLT = `700 ${fontSizeRedLT}px 'Segoe UI', Arial, sans-serif`;
+    const fontRedLT = `700 ${fontSizeRedLT}px ${tipografia.canvasStack}`;
     const gapRedX = Math.round(22 * escalaRedes);
     const gapRedY = Math.round(12 * escalaRedes);
     const gapIcono = Math.max(3, Math.round(4 * factorRes));
@@ -2434,10 +2604,10 @@
       ? Math.round(margenInf * 0.5)
       : Math.round(canvas.height - altoBarraTk - margenInf);
 
-    ctx.font = `700 ${szTextoTk}px 'Segoe UI', Arial, sans-serif`;
+    ctx.font = `700 ${szTextoTk}px ${tipografia.canvasStack}`;
     const anchoTextoTk = textoTk ? Math.ceil(ctx.measureText(textoTk).width) : 0;
 
-    ctx.font = `800 ${Math.round(szTextoTk * 0.86)}px 'Segoe UI', Arial, sans-serif`;
+    ctx.font = `800 ${Math.round(szTextoTk * 0.86)}px ${tipografia.canvasStack}`;
     const anchoEtiquetaTk = etiquetaTk
       ? Math.ceil(ctx.measureText(etiquetaTk).width) + Math.round(44 * factorRes)
       : 0;
@@ -2474,7 +2644,7 @@
       : "Fija";
 
     return {
-      esVertical, factorRes, animLT, animRS, posRS, agruparPorNombre,
+      esVertical, factorRes, tipografia, animLT, animRS, posRS, agruparPorNombre,
       sobre, titulo, sub,
       segQuieto, durAnim, durTotal, durTotalRS, durCicloUnItemRS,
       colFondo, opacidad, colAcento, colSobre, colTitulo, colSub,
@@ -2574,15 +2744,24 @@
     dibujarGuiasZonaSegura();
   }
 
-  // --- HELPER PARA DIBUJAR UNA PÍLDORA INDIVIDUAL DE RED/PODCAST ---
-  function dibujarPildoraRS(it, x, y, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, scale) {
+  // --- HELPER PARA DIBUJAR UNA PÍLDORA INDIVIDUAL DE RED/PODCAST (SVG + SUPERSAMPLING 2X) ---
+  function dibujarPildoraRS(it, x, y, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, scale, idxPill = 0) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     const cx = Math.round(x + it.ancho / 2);
     const cy = Math.round(y + altoPildora / 2);
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
     ctx.translate(-Math.round(it.ancho / 2), -Math.round(altoPildora / 2));
+
+    const cachedPill = cacheSVGRSPills.items[idxPill];
+    if (cachedPill && cachedPill.canvas) {
+      ctx.drawImage(cachedPill.canvas, -cachedPill.pad, -cachedPill.pad);
+      ctx.restore();
+      return;
+    }
 
     if (d.sombraBlur > 0) {
       ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
@@ -2608,7 +2787,7 @@
       dibujarIconoRedCanvas(tipoIcono, ix, padY, iconSize);
     });
     ctx.fillStyle = d.colTitulo;
-    ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
+    ctx.font = `700 ${fontSize}px ${d.tipografia.canvasStack}`;
     ctx.fillText(it.texto, padX + it.anchoIconos + Math.round(10 * esc), Math.round(padY + iconSize * 0.78));
 
     ctx.restore();
@@ -2675,7 +2854,8 @@
         baseY = Math.round((d.esVertical ? 110 : 70) * d.factorRes);
       }
 
-      dibujarPildoraRS(it, baseX, baseY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, 1);
+      actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d);
+      dibujarPildoraRS(it, baseX, baseY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, 1, idxActivo);
       return;
     }
 
@@ -2712,6 +2892,7 @@
       baseY = Math.round((d.esVertical ? 110 : 70) * d.factorRes);
     }
 
+    actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d);
     let curX = baseX, curY = baseY;
 
     items.forEach((it, idx) => {
@@ -2736,7 +2917,7 @@
         else if (fase === "salida") alpha = 1 - easeInCubic(pLocal);
       }
 
-      dibujarPildoraRS(it, curX + offX, curY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, scale);
+      dibujarPildoraRS(it, curX + offX, curY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, scale, idx);
 
       if (apilarVertical) curY += altoPildora + gap;
       else curX += it.ancho + gap;
@@ -2810,7 +2991,7 @@
       ctx.drawImage(cacheSVGTickerStrip.canvas, Math.round(xTexto - 10), 0);
     } else {
       ctx.fillStyle = d.colTitulo;
-      ctx.font = `700 ${tk.szTexto}px 'Segoe UI', Arial, sans-serif`;
+      ctx.font = `700 ${tk.szTexto}px ${d.tipografia.canvasStack}`;
       ctx.fillText(tk.texto, Math.round(xTexto), Math.round(tk.altoBarra * 0.5 + tk.szTexto * 0.34));
     }
     ctx.restore();
@@ -2824,7 +3005,7 @@
 
       const szEtiq = Math.round(tk.szTexto * 0.86);
       ctx.fillStyle = "#121215";
-      ctx.font = `800 ${szEtiq}px 'Segoe UI', Arial, sans-serif`;
+      ctx.font = `800 ${szEtiq}px ${d.tipografia.canvasStack}`;
       ctx.fillText(tk.etiqueta, Math.round(22 * d.factorRes), Math.round(tk.altoBarra * 0.5 + szEtiq * 0.34));
     }
 
@@ -3038,6 +3219,21 @@
       actualizarCacheSVGCard(d, iniciarAnimacion);
     } else if (modo === "tk") {
       actualizarCacheSVGTicker(d, iniciarAnimacion);
+    } else if (modo === "rs") {
+      const esc = d.escalaRedes;
+      const iconSize = d.iconSizeLT;
+      const fontSize = d.fontSizeRedLT;
+      const padX = Math.round(16 * esc);
+      const padY = Math.round(11 * esc);
+      const altoPildora = iconSize + padY * 2;
+      const gapIcono = Math.max(3, Math.round(4 * d.factorRes));
+      ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
+      const items = d.redes.map(r => {
+        const anchoIconos = r.iconos.length * iconSize + Math.max(0, r.iconos.length - 1) * gapIcono;
+        const wTexto = Math.ceil(ctx.measureText(r.texto).width);
+        return { ...r, anchoIconos, ancho: padX * 2 + anchoIconos + Math.round(10 * esc) + wTexto };
+      });
+      actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d, iniciarAnimacion);
     } else {
       iniciarAnimacion();
     }
@@ -3132,6 +3328,21 @@
       actualizarCacheSVGCard(d, iniciarGrabacion);
     } else if (modo === "tk") {
       actualizarCacheSVGTicker(d, iniciarGrabacion);
+    } else if (modo === "rs") {
+      const esc = d.escalaRedes;
+      const iconSize = d.iconSizeLT;
+      const fontSize = d.fontSizeRedLT;
+      const padX = Math.round(16 * esc);
+      const padY = Math.round(11 * esc);
+      const altoPildora = iconSize + padY * 2;
+      const gapIcono = Math.max(3, Math.round(4 * d.factorRes));
+      ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
+      const items = d.redes.map(r => {
+        const anchoIconos = r.iconos.length * iconSize + Math.max(0, r.iconos.length - 1) * gapIcono;
+        const wTexto = Math.ceil(ctx.measureText(r.texto).width);
+        return { ...r, anchoIconos, ancho: padX * 2 + anchoIconos + Math.round(10 * esc) + wTexto };
+      });
+      actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d, iniciarGrabacion);
     } else {
       iniciarGrabacion();
     }
