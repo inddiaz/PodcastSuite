@@ -1,9 +1,12 @@
+# Código fuente — Generador Lower Third, Redes & Cinta de Noticias v18
+
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v16 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v18 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -108,6 +111,22 @@
   .escenario-cab .rec { display: inline-flex; align-items: center; gap: 7px; }
   .escenario-cab .rec i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-batch); box-shadow: 0 0 8px var(--c-batch); }
   .escenario-cab .hint { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--text-dim); }
+  .escenario-cab .controles-cab {
+    display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    text-transform: none; letter-spacing: 0; font-weight: 500;
+  }
+  .safezone-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--surface-3); border: 1px solid var(--border-strong);
+    color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .safezone-toggle:hover { border-color: var(--accent); color: var(--text); }
+  .safezone-toggle input[type="checkbox"] {
+    width: 13px; height: 13px; margin: 0; cursor: pointer; accent-color: var(--accent);
+  }
+
   .canvas-wrapper {
     display: flex; justify-content: center; align-items: center;
     padding: 16px; background: #07090d; position: relative;
@@ -338,7 +357,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v16</span>
+      <span class="badge">v18</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -350,7 +369,13 @@
     <div class="escenario">
       <div class="escenario-cab">
         <span class="rec"><i></i>Vista previa</span>
-        <span class="hint">El fondo ajedrezado representa la transparencia</span>
+        <div class="controles-cab">
+          <span class="hint">El fondo ajedrezado representa la transparencia</span>
+          <label class="safezone-toggle" title="Muestra guías de interfaz de Shorts, Reels y TikTok solo en vista previa (no se exporta)">
+            <input type="checkbox" id="chkZonaSegura" onchange="dibujarEstatico()">
+            <span>Zona segura 9:16</span>
+          </label>
+        </div>
       </div>
       <div class="canvas-wrapper">
         <canvas id="lienzo" width="1920" height="1080"></canvas>
@@ -748,9 +773,107 @@
   const estado = document.getElementById("estado");
   const FPS = 60;
   const PAD_SILENCIO = 0.25;
-  const STORAGE_KEY = "lt_generador_presets_v16";
+  const STORAGE_KEY = "lt_generador_presets_v18";
 
   let animacionActiva = false;
+
+  let exportandoActualmente = false;
+
+  function dibujarGuiasZonaSegura() {
+    if (exportandoActualmente) return;
+    const chk = document.getElementById("chkZonaSegura");
+    if (!chk || !chk.checked) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const esVertical = h > w;
+
+    ctx.save();
+    // Franjas de interfaz reales (más compactas para dejar amplia zona útil)
+    const topH = esVertical ? Math.round(h * 0.06) : Math.round(h * 0.06);
+    const botH = esVertical ? Math.round(h * 0.13) : Math.round(h * 0.08);
+    const rightW = esVertical ? Math.round(w * 0.11) : Math.round(w * 0.06);
+
+    ctx.fillStyle = "rgba(239, 68, 68, 0.14)";
+    ctx.fillRect(0, 0, w, topH);
+    ctx.fillRect(0, h - botH, w, botH);
+    ctx.fillRect(w - rightW, topH, rightW, Math.max(0, h - topH - botH));
+
+    const dash = Math.max(6, Math.round(Math.min(w, h) * 0.01));
+    ctx.setLineDash([dash, Math.round(dash * 0.65)]);
+    ctx.lineWidth = Math.max(1.5, Math.round(Math.min(w, h) * 0.002));
+    ctx.strokeStyle = "rgba(248, 113, 113, 0.75)";
+
+    ctx.beginPath();
+    ctx.moveTo(0, topH); ctx.lineTo(w, topH);
+    ctx.moveTo(0, h - botH); ctx.lineTo(w, h - botH);
+    ctx.moveTo(w - rightW, topH); ctx.lineTo(w - rightW, h - botH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Escala pensada para leerse claro incluso con el canvas reducido en pantalla
+    const szEtq = Math.max(48, Math.round(Math.min(w, h) * 0.048));
+    const szLat = Math.max(44, Math.round(Math.min(w, h) * 0.044));
+
+    const dibujarPillEtiqueta = (texto, x, y, tam, rotar = false) => {
+      ctx.save();
+      ctx.font = `900 ${tam}px 'Segoe UI', Arial, sans-serif`;
+      const metrics = ctx.measureText(texto);
+      const padX = Math.round(tam * 0.45);
+      const padY = Math.round(tam * 0.28);
+      const boxW = Math.ceil(metrics.width) + padX * 2;
+      const boxH = tam + padY * 2;
+
+      ctx.translate(Math.round(x), Math.round(y));
+      if (rotar) ctx.rotate(-Math.PI / 2);
+
+      const drawX = rotar ? -Math.round(boxW / 2) : 0;
+      const drawY = rotar ? -Math.round(boxH / 2) : -Math.round(boxH / 2);
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.beginPath();
+      ctx.roundRect(drawX, drawY, boxW, boxH, Math.round(tam * 0.25));
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(254, 202, 202, 0.95)";
+      ctx.lineWidth = Math.max(2, Math.round(tam * 0.05));
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(texto, drawX + padX, drawY + Math.round(boxH / 2) + 1);
+      ctx.restore();
+    };
+
+    dibujarPillEtiqueta(
+      esVertical ? "UI SUPERIOR" : "ZONA SUPERIOR",
+      Math.round(w * 0.03),
+      Math.round(topH * 0.5),
+      szEtq,
+      false
+    );
+
+    dibujarPillEtiqueta(
+      esVertical ? "UI INFERIOR (CTA / TEXTO)" : "ZONA INFERIOR",
+      Math.round(w * 0.03),
+      h - Math.round(botH * 0.5),
+      szEtq,
+      false
+    );
+
+    if (esVertical) {
+      dibujarPillEtiqueta(
+        "BOTONES LATERALES",
+        w - Math.round(rightW * 0.5),
+        Math.round(h * 0.52),
+        szLat,
+        true
+      );
+    }
+
+    ctx.restore();
+  }
+
   let imagenLogoOriginal = null;
   let imagenLogoDataURL = null;
   let cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
@@ -1823,6 +1946,7 @@
     }
 
     ctx.restore();
+    dibujarGuiasZonaSegura();
   }
 
   // --- HELPER PARA DIBUJAR UNA PÍLDORA INDIVIDUAL DE RED/PODCAST ---
@@ -1991,6 +2115,7 @@
       if (apilarVertical) curY += altoPildora + gap;
       else curX += it.ancho + gap;
     });
+    dibujarGuiasZonaSegura();
   }
 
   // --- RENDER ASSET 3: CINTA DE NOTICIAS (ANCHO COMPLETO DE PANTALLA) ---
@@ -2077,6 +2202,7 @@
     }
 
     ctx.restore();
+    dibujarGuiasZonaSegura();
   }
 
   function dibujarEstatico(modo) {
@@ -2109,6 +2235,7 @@
     }
 
     const ejecutarDescarga = () => {
+      exportandoActualmente = true;
       const sufijoFmt = `${canvas.width}x${canvas.height}`;
       if (modo === "lt" && soloBarra && cacheSVGCard.canvas) {
         cacheSVGCard.canvas.toBlob(blob => {
@@ -2120,6 +2247,8 @@
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 5000);
           estado.innerText = `¡PNG recortado sin compresión descargado como ${nombreBase}.png!`;
+          exportandoActualmente = false;
+          dibujarEstatico(modo);
         }, "image/png");
         return;
       }
@@ -2139,6 +2268,8 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
         estado.innerText = `¡Imagen PNG sin pérdida descargada como ${nombreBase}.png!`;
+        exportandoActualmente = false;
+        dibujarEstatico(modo);
       }, "image/png");
     };
 
@@ -2306,6 +2437,7 @@
 
     const iniciarGrabacion = () => {
       animacionActiva = true;
+      exportandoActualmente = true;
       const tipoSonido = document.getElementById("selSonido").value;
       const bitrate = parseInt(document.getElementById("selBitrate").value, 10) || 20000000;
       estado.innerText = `Grabando ${nombreModo} (${durTotalModo.toFixed(1)}s) a ${canvas.width}x${canvas.height}...`;
@@ -2325,6 +2457,7 @@
 
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
+        exportandoActualmente = false;
         if (audioObj && audioObj.ctx) audioObj.ctx.close();
         const blob = new Blob(chunks, { type: "video/webm" });
         const url = URL.createObjectURL(blob);
