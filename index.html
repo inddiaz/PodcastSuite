@@ -6,21 +6,19 @@
   <title>PodcastSuite — Al Fin Tenemos Podcast</title>
   <style>
     :root {
-      --bg: #0c0a14;
-      --surface: #151222;
-      --surface-hover: #1d1830;
-      --border: #2c2446;
-      --border-hover: #4a3b78;
-      --text: #f5f4fa;
-      --muted: #b4aec9;
+      --bg: #0b0813;
+      --surface: #141024;
+      --surface-2: #1c1633;
+      --border: #2d234d;
+      --border-glow: rgba(242, 189, 63, 0.45);
+      --text: #f7f6fc;
+      --muted: #b8b1d1;
       --purple: #513893;
-      --purple-bright: #7c5dfa;
+      --purple-light: #7c5dfa;
       --gold: #f2bd3f;
-      --gold-soft: rgba(242, 189, 63, 0.14);
+      --gold-deep: #d99b16;
       --teal: #2e98ae;
-      --teal-soft: rgba(46, 152, 174, 0.16);
       --coral: #f97316;
-      --coral-soft: rgba(249, 115, 22, 0.16);
       --white: #ffffff;
     }
 
@@ -33,49 +31,114 @@
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 85% 0%, rgba(242, 189, 63, 0.08), transparent 42%),
-        radial-gradient(circle at 12% 10%, rgba(81, 56, 147, 0.28), transparent 48%),
+        radial-gradient(ellipse 75% 45% at 50% -8%, rgba(81, 56, 147, 0.55), transparent 70%),
+        radial-gradient(circle at 88% 20%, rgba(242, 189, 63, 0.11), transparent 40%),
+        radial-gradient(circle at 12% 75%, rgba(46, 152, 174, 0.10), transparent 45%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 40px 24px;
+      padding: 36px 24px 56px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Patrón sutil de puntos tipo cómic / broadcast */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
+      position: relative;
+      z-index: 1;
     }
 
+    /* Barra superior tipo studio */
+    .top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    /* Hero / Header principal */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 24px;
       flex-wrap: wrap;
-      background: linear-gradient(135deg, rgba(81, 56, 147, 0.32), rgba(21, 18, 34, 0.92));
+      background:
+        linear-gradient(125deg, rgba(81, 56, 147, 0.42) 0%, rgba(20, 16, 36, 0.94) 55%, rgba(242, 189, 63, 0.08) 100%);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 28px;
-      margin-bottom: 32px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      border-radius: 22px;
+      padding: 26px 30px;
+      margin-bottom: 28px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
       flex-wrap: wrap;
     }
 
     .logo-box {
-      width: 76px;
-      height: 76px;
-      border-radius: 16px;
+      width: 86px;
+      height: 86px;
+      border-radius: 20px;
       overflow: hidden;
-      border: 2px solid var(--gold);
-      box-shadow: 0 6px 20px rgba(242, 189, 63, 0.18);
+      border: 2.5px solid var(--gold);
+      box-shadow:
+        0 0 0 4px rgba(81, 56, 147, 0.45),
+        0 12px 28px rgba(0, 0, 0, 0.5);
       flex-shrink: 0;
       background: var(--purple);
+      transform: rotate(-2deg);
+      transition: transform 0.2s ease;
+    }
+
+    .logo-box:hover {
+      transform: rotate(0deg) scale(1.03);
     }
 
     .logo-box img {
@@ -89,186 +152,239 @@
       font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 1.3px;
+      letter-spacing: 1.4px;
       color: var(--gold);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     h1 {
-      font-size: 1.85rem;
-      line-height: 1.2;
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
       color: var(--white);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .subtitle {
       color: var(--muted);
-      font-size: 0.96rem;
-      max-width: 640px;
-      line-height: 1.45;
+      font-size: 0.97rem;
+      max-width: 620px;
+      line-height: 1.5;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
     }
 
     .pill-info {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--gold);
-      background: var(--gold-soft);
-      border: 1px solid rgba(242, 189, 63, 0.32);
-      padding: 8px 14px;
+      font-weight: 700;
+      color: #1a1204;
+      background: linear-gradient(135deg, var(--gold), #ffd369);
+      padding: 8px 15px;
       border-radius: 999px;
       white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(242, 189, 63, 0.25);
     }
 
+    .stats-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    /* Grid de 4 aplicaciones */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 1060px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .header-meta {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding: 20px;
+      }
     }
 
     .card {
       position: relative;
-      background: var(--surface);
+      background: linear-gradient(180deg, rgba(28, 22, 51, 0.72) 0%, var(--surface) 45%);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+      border-radius: 20px;
+      padding: 24px 22px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 22px;
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      overflow: hidden;
     }
 
+    /* Barra superior de color por app */
     .card::before {
       content: "";
       position: absolute;
       inset: 0 0 auto 0;
-      height: 3px;
-      border-radius: 16px 16px 0 0;
-      background: var(--card-accent, var(--gold));
-      opacity: 0.9;
+      height: 4px;
+      background: var(--accent-color, var(--gold));
+      box-shadow: 0 0 18px var(--accent-color, var(--gold));
+    }
+
+    /* Resplandor ambiental en esquina */
+    .card::after {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--accent-color, var(--gold));
+      opacity: 0.06;
+      filter: blur(22px);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
 
     .card:hover {
-      transform: translateY(-3px);
-      background: var(--surface-hover);
-      border-color: var(--border-hover);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+      transform: translateY(-5px);
+      border-color: var(--accent-color, var(--gold));
+      box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .card:hover::after {
+      opacity: 0.14;
+    }
+
+    .card-escagraph {
+      --accent-color: var(--teal);
+      --tag-bg: rgba(46, 152, 174, 0.16);
+      --tag-fg: #8ce9fc;
+      --tag-bd: rgba(46, 152, 174, 0.38);
+      --btn-bg: linear-gradient(135deg, #38b2cc, #258296);
+      --btn-fg: #051317;
+    }
+
+    .card-subedit {
+      --accent-color: var(--purple-light);
+      --tag-bg: rgba(124, 93, 250, 0.18);
+      --tag-fg: #d0c4ff;
+      --tag-bd: rgba(124, 93, 250, 0.42);
+      --btn-bg: linear-gradient(135deg, #6b48e5, #4d2fb8);
+      --btn-fg: #ffffff;
+    }
+
+    .card-genassets {
+      --accent-color: var(--gold);
+      --tag-bg: rgba(242, 189, 63, 0.16);
+      --tag-fg: #ffd56b;
+      --tag-bd: rgba(242, 189, 63, 0.42);
+      --btn-bg: linear-gradient(135deg, #f7c852, #e0a319);
+      --btn-fg: #191102;
+    }
+
+    .card-autocam {
+      --accent-color: var(--coral);
+      --tag-bg: rgba(249, 115, 22, 0.16);
+      --tag-fg: #ffc08d;
+      --tag-bd: rgba(249, 115, 22, 0.42);
+      --btn-bg: linear-gradient(135deg, #fb8532, #dc5c09);
+      --btn-fg: #1b0a01;
     }
 
     .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
     .app-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--tag-bg);
+      color: var(--tag-fg);
+      border: 1px solid var(--tag-bd);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     .app-icon svg {
-      width: 23px;
-      height: 23px;
-    }
-
-    .card-escagraph {
-      --card-accent: var(--teal);
-    }
-
-    .card-escagraph .app-icon {
-      background: var(--teal-soft);
-      color: #7ee2f7;
-    }
-
-    .card-subedit {
-      --card-accent: var(--purple-bright);
-    }
-
-    .card-subedit .app-icon {
-      background: rgba(124, 93, 250, 0.18);
-      color: #c4b5fd;
-    }
-
-    .card-genassets {
-      --card-accent: var(--gold);
-    }
-
-    .card-genassets .app-icon {
-      background: var(--gold-soft);
-      color: var(--gold);
-    }
-
-    .card-autocam {
-      --card-accent: var(--coral);
-    }
-
-    .card-autocam .app-icon {
-      background: var(--coral-soft);
-      color: #fdba74;
+      width: 24px;
+      height: 24px;
     }
 
     .tag {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.7px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
-    }
-
-    .tag-escagraph {
-      background: var(--teal-soft);
-      color: #7ee2f7;
-      border: 1px solid rgba(46, 152, 174, 0.35);
-    }
-
-    .tag-subedit {
-      background: rgba(124, 93, 250, 0.16);
-      color: #c4b5fd;
-      border: 1px solid rgba(124, 93, 250, 0.35);
-    }
-
-    .tag-genassets {
-      background: var(--gold-soft);
-      color: var(--gold);
-      border: 1px solid rgba(242, 189, 63, 0.35);
-    }
-
-    .tag-autocam {
-      background: var(--coral-soft);
-      color: #fdba74;
-      border: 1px solid rgba(249, 115, 22, 0.35);
+      background: var(--tag-bg);
+      color: var(--tag-fg);
+      border: 1px solid var(--tag-bd);
+      text-align: center;
+      line-height: 1.2;
     }
 
     .card h2 {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
+      font-weight: 800;
       color: var(--white);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
     }
 
     .card p {
       color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.55;
+      font-size: 0.91rem;
+      line-height: 1.58;
     }
 
     .cmd-box {
-      margin-top: 12px;
-      background: #0d0b15;
+      margin-top: 14px;
+      background: #0b0814;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-left: 3px solid var(--coral);
+      border-radius: 9px;
+      padding: 9px 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.78rem;
-      color: #fdba74;
+      color: #ffd0a6;
       overflow-x: auto;
       white-space: nowrap;
     }
@@ -276,71 +392,72 @@
     .actions {
       display: flex;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       text-decoration: none;
-      font-size: 0.92rem;
-      font-weight: 700;
-      padding: 11px 16px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      transition: filter 0.15s ease, transform 0.1s ease;
+      font-size: 0.93rem;
+      font-weight: 800;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
       width: 100%;
       white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      transition: filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
     }
 
     .btn:active {
       transform: translateY(1px);
     }
 
-    .btn-escagraph {
-      background: var(--teal);
-      color: #061418;
-    }
-
-    .btn-subedit {
-      background: var(--purple);
-      color: var(--white);
-      border-color: rgba(167, 139, 250, 0.35);
-    }
-
-    .btn-genassets {
-      background: var(--gold);
-      color: #191204;
-    }
-
-    .btn-autocam {
-      background: var(--coral);
-      color: #190b02;
-    }
-
-    .btn:hover {
-      filter: brightness(1.08);
+    footer {
+      margin-top: 34px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.75;
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <div class="top-strip">
+      <span class="live-pill"><span class="live-dot"></span>Al Fin Tenemos Podcast • Estudio &amp; Herramientas</span>
+      <span>Desarrollo independiente por módulo</span>
+    </div>
+
     <header>
       <div class="brand">
         <div class="logo-box">
           <img src="Logo_stnd.jpg" alt="Logo Al Fin Tenemos Podcast" />
         </div>
         <div>
-          <div class="eyebrow">Al Fin Tenemos Podcast • PodcastSuite</div>
+          <div class="eyebrow">PodcastSuite</div>
           <h1>Índice de Herramientas para Podcast</h1>
           <p class="subtitle">
-            Centro de trabajo para escaletas, subtítulos, piezas gráficas y edición multicámara. Cada herramienta cuenta con su propio ícono y se abre en pestaña nueva manteniendo su desarrollo independiente.
+            Escaletas, subtítulos, piezas gráficas y edición multicámara en un solo tablero. Cada acceso abre en una pestaña nueva.
           </p>
         </div>
       </div>
-      <div class="pill-info">Siempre abre en pestaña nueva ↗</div>
+
+      <div class="header-meta">
+        <div class="pill-info">Siempre abre en pestaña nueva ↗</div>
+        <div class="stats-row">
+          <span class="mini-chip">4 Herramientas</span>
+          <span class="mini-chip">Web + Drive</span>
+        </div>
+      </div>
     </header>
 
     <main class="grid">
@@ -355,7 +472,7 @@
                 <path d="M8.3 7.2l7.2.5M7.8 8.1l5.6 8M17.2 9.3l-1.5 6.4" />
               </svg>
             </div>
-            <span class="tag tag-escagraph">Escaletas &amp; Guion</span>
+            <span class="tag">Escaletas &amp; Guion</span>
           </div>
           <h2>EscaGraph</h2>
           <p>
@@ -363,7 +480,7 @@
           </p>
         </div>
         <div class="actions">
-          <a class="btn btn-escagraph" href="https://escagraph.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <a class="btn" href="https://escagraph.vercel.app/" target="_blank" rel="noopener noreferrer">
             EscaGraph ↗
           </a>
         </div>
@@ -378,7 +495,7 @@
                 <rect x="3" y="17" width="18" height="4" rx="1.5" />
               </svg>
             </div>
-            <span class="tag tag-subedit">Subtítulos &amp; Onda</span>
+            <span class="tag">Subtítulos &amp; Onda</span>
           </div>
           <h2>SubEdit2</h2>
           <p>
@@ -386,7 +503,7 @@
           </p>
         </div>
         <div class="actions">
-          <a class="btn btn-subedit" href="./subedit/" target="_blank" rel="noopener noreferrer">
+          <a class="btn" href="./subedit/" target="_blank" rel="noopener noreferrer">
             SubEdit2 ↗
           </a>
         </div>
@@ -402,7 +519,7 @@
                 <path d="M3 20h18" />
               </svg>
             </div>
-            <span class="tag tag-genassets">Gráficos &amp; Overlays</span>
+            <span class="tag">Gráficos &amp; Overlays</span>
           </div>
           <h2>GenAssetts2</h2>
           <p>
@@ -410,7 +527,7 @@
           </p>
         </div>
         <div class="actions">
-          <a class="btn btn-genassets" href="./genassets/" target="_blank" rel="noopener noreferrer">
+          <a class="btn" href="./genassets/" target="_blank" rel="noopener noreferrer">
             GenAssetts2 ↗
           </a>
         </div>
@@ -426,21 +543,25 @@
                 <circle cx="9" cy="12" r="2.2" />
               </svg>
             </div>
-            <span class="tag tag-autocam">CLI Multicámara</span>
+            <span class="tag">CLI Multicámara</span>
           </div>
           <h2>AutoCam</h2>
           <p>
-            Herramienta CLI en Python que sincroniza pistas multipista, analiza quién habla según proyecto.json (cámaras, imágenes aleatorias y reglas de corte) y genera proyectos .kdenlive, análisis o renders .mp4[span_4](start_span)[span_4](end_span).
+            Herramienta CLI en Python que sincroniza pistas multipista, analiza quién habla según proyecto.json (cámaras, imágenes aleatorias y reglas de corte) y genera proyectos .kdenlive, análisis o renders .mp4.
           </p>
           <div class="cmd-box">./runautocam.sh /Kdenlive</div>
         </div>
         <div class="actions">
-          <a class="btn btn-autocam" href="https://drive.google.com/drive/folders/1sXHwbmyKHRh00KPM69hvPJPdlqq_K3ju" target="_blank" rel="noopener noreferrer">
+          <a class="btn" href="https://drive.google.com/drive/folders/1sXHwbmyKHRh00KPM69hvPJPdlqq_K3ju" target="_blank" rel="noopener noreferrer">
             AutoCam (Drive) ↗
           </a>
         </div>
       </article>
     </main>
+
+    <footer>
+      PodcastSuite • Al Fin Tenemos Podcast
+    </footer>
   </div>
 </body>
 </html>
