@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
+<!--
+  Desarrollado por: Darío Díaz Videla (DDV)
+  Año: 2026
+  Proyecto: Generador Lower Third, Redes & Cinta de Noticias
+-->
 <head>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M3 20h12M3 12h8'/%3E%3C/svg%3E">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v20 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v28 || DDV 2026 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -71,27 +76,232 @@
   }
   .badge.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(56,189,248,.3); }
 
-  /* ---------- Layout principal ---------- */
-  .app {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 500px;
-    gap: 20px;
-    max-width: 1680px;
-    margin: 0 auto;
-    padding: 20px 24px 40px;
-    align-items: start;
+  /* ---------- Layout principal sin scroll (Punto 8 / v26) ---------- */
+  @media (min-width: 1100px) {
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: relative;
+      padding: 8px 18px;
+      flex: none;
+    }
+    .app {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 10px 18px 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 540px;
+      gap: 14px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+    .col-vista {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+      justify-content: space-between;
+    }
+    .escenario {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .canvas-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 8px 12px;
+    }
+    canvas {
+      max-height: 100%;
+      max-width: 100%;
+    }
+    .fondo-prueba-bar {
+      padding: 5px 12px;
+      gap: 6px;
+    }
+    .estado-barra {
+      padding: 6px 12px;
+    }
+    .dock-accion {
+      flex: none;
+      padding: 8px 12px;
+      gap: 7px;
+    }
+    .dock-controles button.accion {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .col-config {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .selector-pestanas-config {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      flex: none;
+    }
+    .pestana-cfg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .pestana-cfg:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .pestana-cfg.activa {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+    }
+    .contenedor-paneles {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .contenedor-paneles .panel {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding-bottom: 10px;
+    }
+    .contenedor-paneles .panel.pestana-visible {
+      display: flex;
+      flex-direction: column;
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+    }
+    .contenedor-paneles .panel .panel-titulo {
+      display: none;
+    }
+    .contenedor-paneles .panel .panel-cuerpo {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px 0;
+      overflow: hidden;
+    }
+    .contenedor-paneles .panel .sub {
+      margin: 0;
+      font-size: 10px;
+    }
+    .contenedor-paneles .panel .sub:not(:first-child) {
+      padding-top: 6px;
+    }
+    .contenedor-paneles .panel .grid {
+      gap: 7px 10px;
+    }
+    .contenedor-paneles .panel .campo label {
+      margin-bottom: 2px;
+      font-size: 11px;
+    }
+    .contenedor-paneles .panel .campo input[type="text"],
+    .contenedor-paneles .panel .campo input[type="number"],
+    .contenedor-paneles .panel .campo select {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .contenedor-paneles .panel .campo input[type="color"] {
+      height: 28px;
+    }
+    .contenedor-paneles .panel .redes-lista {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 8px;
+    }
+    .contenedor-paneles .panel .red-item {
+      padding: 4px 7px;
+      gap: 6px;
+    }
+    .contenedor-paneles .panel .red-badge {
+      width: 76px;
+      font-size: 9.5px;
+      padding: 2px 5px;
+    }
+    .contenedor-paneles .panel .red-item input[type="text"] {
+      padding: 4px 6px;
+      font-size: 11.5px;
+    }
+    .contenedor-paneles .panel .agrupar-box {
+      padding: 6px 9px;
+      gap: 7px;
+    }
+    .contenedor-paneles .panel .agrupar-box label {
+      font-size: 11px;
+      line-height: 1.25;
+    }
   }
-  .col-vista { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .contenedor-paneles { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-  @media (min-width: 1100px) and (min-height: 820px) {
-    .col-vista { position: sticky; top: 76px; }
-  }
-  @media (max-width: 1100px) {
-    .app { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  @media (max-width: 1099px) {
+    .app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+    }
     .topbar { padding: 10px 14px; }
     .badges { display: none; }
+    .col-vista { display: flex; flex-direction: column; gap: 14px; }
+    .col-config { display: flex; flex-direction: column; gap: 10px; }
+    .selector-pestanas-config {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pestana-cfg {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .pestana-cfg.activa {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+    }
+    .contenedor-paneles { display: flex; flex-direction: column; gap: 10px; }
   }
+
 
   /* ---------- Vista previa ---------- */
   .escenario {
@@ -185,18 +395,65 @@
   }
   .panel-titulo {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
-    padding: 12px 16px; margin-bottom: 14px;
+    padding: 12px 16px; margin-bottom: 0;
     border-bottom: 1px solid var(--border);
     font-size: 12.5px; font-weight: 650; color: var(--text);
     text-align: left;
   }
+
+  /* ---------- Paneles plegables / Acordeón (Punto 6) ---------- */
+  .panel-titulo {
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 0;
+    transition: background .15s, border-color .15s;
+  }
+  .panel-titulo:hover {
+    background: var(--surface-2);
+  }
+  .panel:not(.plegado) {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .panel.plegado .panel-titulo {
+    border-bottom-color: transparent;
+  }
+  .panel.plegado {
+    padding-bottom: 0;
+  }
+  .panel-titulo .titulo-izq {
+    display: inline-flex; align-items: center; flex: 1 1 auto; min-width: 0;
+  }
+  .panel-titulo .titulo-der {
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .panel-titulo .chevron {
+    display: inline-grid; place-items: center;
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--surface-3); color: var(--text-muted);
+    font-size: 11px; font-weight: 700;
+    transition: transform .18s ease, background .15s, color .15s;
+  }
+  .panel-titulo:hover .chevron {
+    color: var(--text); background: #2a3140;
+  }
+  .panel.plegado .chevron {
+    transform: rotate(-90deg);
+  }
+  .panel-cuerpo {
+    padding-top: 14px;
+  }
+  .panel.plegado .panel-cuerpo {
+    display: none;
+  }
+
   .panel-titulo .num {
     display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px;
     border-radius: 6px; background: var(--accent-soft); color: var(--accent);
     font-size: 11px; font-weight: 700;
   }
   .panel-titulo .nota { font-size: 11px; font-weight: 400; color: var(--text-dim); }
-  .panel-cuerpo { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+  .panel-cuerpo { padding: 14px 16px 0; display: flex; flex-direction: column; gap: 14px; }
   .sub {
     font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
     color: var(--text-dim); margin: 0 0 -4px 0;
@@ -316,6 +573,52 @@
     margin: 0; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer;
   }
 
+
+  /* ---------- Cuadro unificado de acción en pestañas (Punto 7) ---------- */
+  .dock-accion {
+    --c: var(--c-lt);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--c);
+    border-radius: var(--radius);
+    padding: 10px 14px 12px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .dock-tabs {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .dock-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-muted);
+    font-size: 11.5px; font-weight: 650; font-family: inherit;
+    cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+  }
+  .dock-tab i {
+    width: 7px; height: 7px; border-radius: 2px;
+    background: var(--tab-c, var(--accent)); display: inline-block;
+  }
+  .dock-tab:hover { background: var(--surface-3); color: var(--text); border-color: var(--border-strong); }
+  .dock-tab.activa {
+    background: var(--surface-3); color: var(--text);
+    border-color: var(--tab-c, var(--accent));
+    box-shadow: inset 0 0 0 1px var(--tab-c, var(--accent));
+  }
+  .dock-controles {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .dock-controles .btn-png-solo-barra.oculto {
+    display: none;
+  }
+  .dock-controles .btn-exp-lote-inline {
+    margin-left: auto;
+  }
+  @media (max-width: 700px) {
+    .dock-controles .btn-exp-lote-inline { margin-left: 0; }
+  }
+
   /* ---------- Acciones ---------- */
   .grupos-accion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   @media (max-width: 700px) { .grupos-accion { grid-template-columns: 1fr; } }
@@ -374,7 +677,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v20</span>
+      <span class="badge">v28 || DDV 2026</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -413,52 +716,36 @@
       </div>
     </div>
 
-    <div class="grupos-accion">
-      <div class="grupo-btn lt">
-        <span>Asset 1: Lower Third Completo</span>
-        <div class="fila">
-          <button class="accion btn-prev-lt" onclick="previsualizar('lt')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Probar LT</button>
-          <button class="accion btn-exp-lt" onclick="exportarWebM('lt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Video (.WEBM)</button>
-          <button class="accion btn-png" onclick="exportarPNG('lt', false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>PNG Completo</button>
-          <button class="accion btn-png-crop" onclick="exportarPNG('lt', true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>PNG Solo Barra</button>
-        </div>
+    <div id="dockAccion" class="dock-accion" style="--c: var(--c-lt);">
+      <div class="dock-tabs" role="tablist" aria-label="Assets de salida">
+        <button type="button" id="tabAccionLT" class="dock-tab activa" style="--tab-c: var(--c-lt);" onclick="seleccionarPestanaAccion('lt')"><i></i>1. Lower Third</button>
+        <button type="button" id="tabAccionRS" class="dock-tab" style="--tab-c: var(--c-rs);" onclick="seleccionarPestanaAccion('rs')"><i></i>2. Solo Redes</button>
+        <button type="button" id="tabAccionTK" class="dock-tab" style="--tab-c: var(--c-tk);" onclick="seleccionarPestanaAccion('tk')"><i></i>3. Cinta</button>
       </div>
-
-      <div class="grupo-btn rs">
-        <span>Asset 2: Solo Redes Sociales</span>
-        <div class="fila">
-          <button class="accion btn-prev-rs" onclick="previsualizar('rs')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Probar Redes</button>
-          <button class="accion btn-exp-rs" onclick="exportarWebM('rs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Video (.WEBM)</button>
-          <button class="accion btn-png" onclick="exportarPNG('rs', false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>PNG Completo</button>
-        </div>
-      </div>
-
-      <div class="grupo-btn tk">
-        <span>Asset 3: Cinta de Noticias</span>
-        <div class="fila">
-          <button class="accion btn-prev-tk" onclick="previsualizar('tk')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Probar Cinta</button>
-          <button class="accion btn-exp-tk" onclick="exportarWebM('tk')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Video Cinta (.WEBM)</button>
-        </div>
-      </div>
-
-      <div class="grupo-btn batch">
-        <span>Exportación en Lote</span>
-        <div class="fila">
-          <button class="accion btn-exp-batch" onclick="exportarLote()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Descargar Todo (.WEBM)</button>
-        </div>
+      <div class="dock-controles">
+        <button type="button" id="btnDockProbar" class="accion" onclick="previsualizar(pestanaAccionActiva)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span id="lblDockProbar">Probar LT</span></button>
+        <button type="button" id="btnDockWebM" class="accion btn-exp-lt" onclick="exportarWebM(pestanaAccionActiva)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span id="lblDockWebM">Video (.WEBM)</span></button>
+        <button type="button" id="btnDockPNG" class="accion btn-png" onclick="exportarPNG(pestanaAccionActiva, false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>PNG Completo</button>
+        <button type="button" id="btnDockPNGSoloBarra" class="accion btn-png-crop btn-png-solo-barra" onclick="exportarPNG('lt', true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>PNG Solo Barra</button>
+        <button type="button" id="btnDockLote" class="accion btn-exp-batch btn-exp-lote-inline" onclick="exportarLote()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Todo (.WEBM)</button>
       </div>
     </div>
   </section>
 
-  <!-- ============ COLUMNA DERECHA: CONFIGURACIÓN ============ -->
-  <div class="contenedor-paneles">
+  <!-- ============ COLUMNA DERECHA: CONFIGURACIÓN (SIN SCROLL) ============ -->
+  <div class="col-config">
+    <nav class="selector-pestanas-config" aria-label="Secciones de configuración">
+      <button type="button" id="pCfg0" class="pestana-cfg activa" onclick="seleccionarPestanaConfig(0)">0 - Archivo</button>
+      <button type="button" id="pCfg1" class="pestana-cfg" onclick="seleccionarPestanaConfig(1)">1 · Formato/Texto</button>
+      <button type="button" id="pCfg2" class="pestana-cfg" onclick="seleccionarPestanaConfig(2)">2 · Estilo/Logo</button>
+      <button type="button" id="pCfg3" class="pestana-cfg" onclick="seleccionarPestanaConfig(3)">3 · Redes/Podcast</button>
+      <button type="button" id="pCfg4" class="pestana-cfg" onclick="seleccionarPestanaConfig(4)">4 · Cinta</button>
+    </nav>
+    <div id="contenedorPanelesCfg" class="contenedor-paneles">
 
     <!-- PANEL 0: PERFIL (.JSON PORTABLE CON LOGO) -->
-    <div class="panel">
-      <div class="panel-titulo">
-        <span><span class="num">0</span>Perfil (.JSON con Logo incluido)</span>
-        <span class="nota">Guarda o abre tus configuraciones directamente como archivo local</span>
-      </div>
+    <div class="panel pestana-visible" data-cfg-panel="0">
+      <div class="panel-titulo" role="button" tabindex="0" aria-expanded="true" onclick="alternarPanel(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarPanel(this);}"><span class="titulo-izq"><span><span class="num">0</span>Perfil (.JSON con Logo incluido)</span></span><span class="titulo-der"><span class="nota">Guarda o abre tus configuraciones directamente como archivo local</span><span class="chevron" aria-hidden="true">▾</span></span></div>
       <div class="panel-cuerpo">
         <div class="campo">
           <label>Nombre del Perfil</label>
@@ -473,11 +760,8 @@
     </div>
 
     <!-- PANEL 1: FORMATO, TEXTOS, TAMAÑOS DE FUENTE Y TIEMPOS -->
-    <div class="panel">
-      <div class="panel-titulo">
-        <span><span class="num">1</span>Formato, Textos y Tiempos</span>
-        <span class="nota">Tamaños independientes (px base 1080p)</span>
-      </div>
+    <div class="panel plegado" data-cfg-panel="1">
+      <div class="panel-titulo" role="button" tabindex="0" aria-expanded="false" onclick="alternarPanel(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarPanel(this);}"><span class="titulo-izq"><span><span class="num">1</span>Formato, Textos y Tiempos</span></span><span class="titulo-der"><span class="nota">Tamaños independientes (px base 1080p)</span><span class="chevron" aria-hidden="true">▾</span></span></div>
       <div class="panel-cuerpo">
         <p class="sub">Formato y animación</p>
         <div class="grid">
@@ -556,11 +840,8 @@
     </div>
 
     <!-- PANEL 2: COLORES, ESTILO CAJA, LOGO, ANCHO Y SONIDO -->
-    <div class="panel">
-      <div class="panel-titulo">
-        <span><span class="num">2</span>Colores, Caja, Logo, Ancho y Sonido</span>
-        <span class="nota">Paleta por defecto</span>
-      </div>
+    <div class="panel plegado" data-cfg-panel="2">
+      <div class="panel-titulo" role="button" tabindex="0" aria-expanded="false" onclick="alternarPanel(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarPanel(this);}"><span class="titulo-izq"><span><span class="num">2</span>Colores, Caja, Logo, Ancho y Sonido</span></span><span class="titulo-der"><span class="nota">Paleta por defecto</span><span class="chevron" aria-hidden="true">▾</span></span></div>
       <div class="panel-cuerpo">
         <p class="sub">Paleta</p>
         <div class="grid c3">
@@ -644,11 +925,8 @@
     </div>
 
     <!-- PANEL 3: REDES SOCIALES Y PODCAST -->
-    <div class="panel">
-      <div class="panel-titulo">
-        <span><span class="num">3</span>Redes Sociales y Podcast</span>
-        <span class="nota">Tamaño unificado para Asset 1 y Asset 2</span>
-      </div>
+    <div class="panel plegado" data-cfg-panel="3">
+      <div class="panel-titulo" role="button" tabindex="0" aria-expanded="false" onclick="alternarPanel(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarPanel(this);}"><span class="titulo-izq"><span><span class="num">3</span>Redes Sociales y Podcast</span></span><span class="titulo-der"><span class="nota">Tamaño unificado para Asset 1 y Asset 2</span><span class="chevron" aria-hidden="true">▾</span></span></div>
       <div class="panel-cuerpo">
         <p class="sub">Redes Sociales</p>
         <div class="redes-lista">
@@ -732,11 +1010,8 @@
     </div>
 
     <!-- PANEL 4: CINTA DE NOTICIAS (NEWS TICKER ANCHO COMPLETO) -->
-    <div class="panel">
-      <div class="panel-titulo">
-        <span><span class="num">4</span>Cinta de Noticias</span>
-        <span class="nota">Barra de ancho completo con desplazamiento continuo · Usa "•" o "|" para separar titulares</span>
-      </div>
+    <div class="panel plegado" data-cfg-panel="4">
+      <div class="panel-titulo" role="button" tabindex="0" aria-expanded="false" onclick="alternarPanel(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarPanel(this);}"><span class="titulo-izq"><span><span class="num">4</span>Cinta de Noticias</span></span><span class="titulo-der"><span class="nota">Barra de ancho completo con desplazamiento continuo · Usa "•" o "|" para separar titulares</span><span class="chevron" aria-hidden="true">▾</span></span></div>
       <div class="panel-cuerpo">
         <div class="grid">
           <div class="campo full">
@@ -785,6 +1060,7 @@
     </div>
 
   </div>
+  </div>
   </main>
 
 <script>
@@ -795,6 +1071,103 @@
   const PAD_SILENCIO = 0.25;
 
   let animacionActiva = false;
+
+
+  function alternarPanel(cabeceraEl) {
+    const panel = cabeceraEl ? cabeceraEl.closest(".panel") : null;
+    if (!panel) return;
+    const seraAbierto = panel.classList.contains("plegado");
+
+    if (seraAbierto) {
+      const contenedor = panel.parentElement;
+      if (contenedor) {
+        contenedor.querySelectorAll(".panel").forEach(otroPanel => {
+          if (otroPanel !== panel) {
+            otroPanel.classList.add("plegado");
+            const otraCab = otroPanel.querySelector(".panel-titulo");
+            if (otraCab) otraCab.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+      panel.classList.remove("plegado");
+      cabeceraEl.setAttribute("aria-expanded", "true");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } else {
+      panel.classList.add("plegado");
+      cabeceraEl.setAttribute("aria-expanded", "false");
+    }
+  }
+
+
+  let pestanaConfigActiva = 0;
+
+  function seleccionarPestanaConfig(indice) {
+    pestanaConfigActiva = indice;
+    for (let i = 0; i <= 4; i++) {
+      const btn = document.getElementById(`pCfg${i}`);
+      if (btn) btn.classList.toggle("activa", i === indice);
+    }
+    const paneles = document.querySelectorAll("#contenedorPanelesCfg .panel");
+    paneles.forEach((pEl, idx) => {
+      const esActiva = idx === indice;
+      pEl.classList.toggle("pestana-visible", esActiva);
+      pEl.classList.toggle("plegado", !esActiva);
+      const cab = pEl.querySelector(".panel-titulo");
+      if (cab) cab.setAttribute("aria-expanded", esActiva ? "true" : "false");
+    });
+  }
+
+  let pestanaAccionActiva = "lt";
+
+  function sincronizarUIDockAccion(modo) {
+    const dock = document.getElementById("dockAccion");
+    const tabLT = document.getElementById("tabAccionLT");
+    const tabRS = document.getElementById("tabAccionRS");
+    const tabTK = document.getElementById("tabAccionTK");
+    const lblProbar = document.getElementById("lblDockProbar");
+    const btnWebM = document.getElementById("btnDockWebM");
+    const lblWebM = document.getElementById("lblDockWebM");
+    const btnPNG = document.getElementById("btnDockPNG");
+    const btnSoloBarra = document.getElementById("btnDockPNGSoloBarra");
+
+    if (tabLT) tabLT.classList.toggle("activa", modo === "lt");
+    if (tabRS) tabRS.classList.toggle("activa", modo === "rs");
+    if (tabTK) tabTK.classList.toggle("activa", modo === "tk");
+
+    if (btnWebM) {
+      btnWebM.classList.remove("btn-exp-lt", "btn-exp-rs", "btn-exp-tk");
+    }
+
+    if (modo === "rs") {
+      if (dock) dock.style.setProperty("--c", "var(--c-rs)");
+      if (lblProbar) lblProbar.innerText = "Probar Redes";
+      if (btnWebM) btnWebM.classList.add("btn-exp-rs");
+      if (lblWebM) lblWebM.innerText = "Video (.WEBM)";
+      if (btnPNG) btnPNG.style.display = "";
+      if (btnSoloBarra) btnSoloBarra.classList.add("oculto");
+    } else if (modo === "tk") {
+      if (dock) dock.style.setProperty("--c", "var(--c-tk)");
+      if (lblProbar) lblProbar.innerText = "Probar Cinta";
+      if (btnWebM) btnWebM.classList.add("btn-exp-tk");
+      if (lblWebM) lblWebM.innerText = "Video Cinta (.WEBM)";
+      if (btnPNG) btnPNG.style.display = "none";
+      if (btnSoloBarra) btnSoloBarra.classList.add("oculto");
+    } else {
+      if (dock) dock.style.setProperty("--c", "var(--c-lt)");
+      if (lblProbar) lblProbar.innerText = "Probar LT";
+      if (btnWebM) btnWebM.classList.add("btn-exp-lt");
+      if (lblWebM) lblWebM.innerText = "Video (.WEBM)";
+      if (btnPNG) btnPNG.style.display = "";
+      if (btnSoloBarra) btnSoloBarra.classList.remove("oculto");
+    }
+  }
+
+  function seleccionarPestanaAccion(modo) {
+    pestanaAccionActiva = modo;
+    sincronizarUIDockAccion(modo);
+    dibujarEstatico(modo);
+  }
+
 
   let exportandoActualmente = false;
 
@@ -2323,7 +2696,7 @@
   }
 
   function dibujarEstatico(modo) {
-    if (modo) ultimoModoVista = modo;
+    if (modo) { ultimoModoVista = modo; pestanaAccionActiva = modo; sincronizarUIDockAccion(modo); }
     if (animacionActiva) return;
     const d = obtenerParametros();
     if (ultimoModoVista === "rs") {
