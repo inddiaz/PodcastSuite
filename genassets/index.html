@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador Lower Third, Redes & Cinta de Noticias v16 (.WEBM Transparente)</title>
+<style>
+  :root {
+    --bg: #0a0c11;
+    --surface: #12151c;
+    --surface-2: #181c25;
+    --surface-3: #1f2430;
+    --border: #262c39;
+    --border-strong: #343c4d;
+    --text: #e8ebf2;
+    --text-muted: #98a1b3;
+    --text-dim: #6b7487;
+    --accent: #38bdf8;
+    --accent-strong: #0ea5e9;
+    --accent-soft: rgba(56, 189, 248, 0.12);
+    --danger: #ef4444;
+    --c-lt: #38bdf8;
+    --c-rs: #a78bfa;
+    --c-tk: #fbbf24;
+    --c-batch: #34d399;
+    --radius: 10px;
+    --radius-sm: 7px;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
+    --font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.45;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Barra superior ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 24px;
+    background: rgba(10, 12, 17, .85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-icon {
+    width: 32px; height: 32px; border-radius: 8px; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    color: #fff;
+  }
+  .brand-icon svg { width: 18px; height: 18px; }
+  h2 {
+    margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.1px;
+    color: var(--text); text-align: left;
+  }
+  .badges { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    background: var(--surface-3); color: var(--text-muted); border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(56,189,248,.3); }
+
+  /* ---------- Layout principal ---------- */
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 500px;
+    gap: 20px;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+    align-items: start;
+  }
+  .col-vista { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .contenedor-paneles { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  @media (min-width: 1100px) and (min-height: 820px) {
+    .col-vista { position: sticky; top: 76px; }
+  }
+  @media (max-width: 1100px) {
+    .app { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+    .topbar { padding: 10px 14px; }
+    .badges { display: none; }
+  }
+
+  /* ---------- Vista previa ---------- */
+  .escenario {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .escenario-cab {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 14px; border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--text-muted);
+  }
+  .escenario-cab .rec { display: inline-flex; align-items: center; gap: 7px; }
+  .escenario-cab .rec i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-batch); box-shadow: 0 0 8px var(--c-batch); }
+  .escenario-cab .hint { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--text-dim); }
+  .canvas-wrapper {
+    display: flex; justify-content: center; align-items: center;
+    padding: 16px; background: #07090d; position: relative;
+  }
+  canvas {
+    display: block;
+    max-width: 100%;
+    max-height: min(58vh, 620px);
+    width: auto; height: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background-color: #1a1e27;
+    background-image: linear-gradient(45deg, #232834 25%, transparent 25%),
+                      linear-gradient(-45deg, #232834 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #232834 75%),
+                      linear-gradient(-45deg, transparent 75%, #232834 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  }
+
+  .estado-barra {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .estado-barra .punto {
+    width: 8px; height: 8px; border-radius: 50%; flex: none;
+    background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  #estado { margin: 0; color: var(--text); font-weight: 500; min-height: 18px; font-size: 13px; text-align: left; }
+
+  /* ---------- Paneles de configuración ---------- */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0 0 14px 0;
+    box-shadow: var(--shadow);
+  }
+  .panel-titulo {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+    padding: 12px 16px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 650; color: var(--text);
+    text-align: left;
+  }
+  .panel-titulo .num {
+    display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px;
+    border-radius: 6px; background: var(--accent-soft); color: var(--accent);
+    font-size: 11px; font-weight: 700;
+  }
+  .panel-titulo .nota { font-size: 11px; font-weight: 400; color: var(--text-dim); }
+  .panel-cuerpo { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+  .sub {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-dim); margin: 0 0 -4px 0;
+  }
+  .sub:not(:first-child) { padding-top: 12px; border-top: 1px dashed var(--border); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .full { grid-column: 1 / -1; }
+
+  /* ---------- Campos ---------- */
+  .campo { display: flex; flex-direction: column; text-align: left; min-width: 0; }
+  .campo label {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600;
+  }
+  .campo label span {
+    font-variant-numeric: tabular-nums; font-weight: 600; font-size: 11px;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 1px 7px; border-radius: 999px;
+  }
+  .campo input[type="text"], .campo input[type="number"], .campo select, .campo textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px; font-family: inherit;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .campo input[type="number"] { width: 100%; }
+  .campo select { cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a1b3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px;
+  }
+  .campo input:hover:not(:disabled), .campo select:hover:not(:disabled) { border-color: #4a5468; }
+  .campo input:focus, .campo select:focus, .btn-mini:focus-visible, button.accion:focus-visible {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .campo input:disabled, .campo select:disabled { opacity: .45; cursor: not-allowed; }
+  .campo input[type="color"] {
+    width: 100%; height: 36px; padding: 3px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--bg); cursor: pointer;
+  }
+  .campo input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .campo input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
+  .campo input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--accent); margin: 6px 0 0; }
+  .campo input[type="file"] {
+    width: 100%; font-size: 11.5px; color: var(--text-muted);
+    padding: 5px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: var(--bg);
+  }
+  .campo input[type="file"]::file-selector-button {
+    background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong);
+    border-radius: 5px; padding: 4px 10px; margin-right: 8px; cursor: pointer; font-family: inherit; font-weight: 600;
+  }
+  .fila-inline { display: flex; align-items: center; gap: 8px; }
+  .fila-inline > input[type="text"], .fila-inline > select { flex: 1 1 auto; min-width: 0; }
+  .fila-inline > input[type="number"] { flex: 0 0 74px; width: 74px; }
+  .fila-inline > .btn-mini { flex: none; }
+  .sufijo { font-size: 11px; color: var(--text-dim); margin-left: -2px; }
+
+  /* ---------- Botones mini ---------- */
+  .btn-mini {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--surface-3); color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); padding: 7px 11px; cursor: pointer;
+    font-size: 12px; font-weight: 600; font-family: inherit; white-space: nowrap;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .btn-mini svg { width: 14px; height: 14px; flex: none; }
+  .btn-mini:hover { background: #2a3140; }
+  .btn-mini.peligro:hover { background: rgba(239,68,68,.15); border-color: var(--danger); color: #fca5a5; }
+  .btn-mini.primario { background: var(--accent-strong); border-color: var(--accent-strong); color: #04121c; }
+  .btn-mini.primario:hover { background: var(--accent); border-color: var(--accent); }
+
+  /* ---------- Redes sociales y Podcast ---------- */
+  .redes-lista { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .red-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 7px 10px;
+    transition: border-color .15s;
+  }
+  .red-item:hover { border-color: var(--border-strong); }
+  .red-item input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--accent); flex: none; }
+  .red-badge {
+    font-size: 10.5px; font-weight: 700; padding: 3px 8px; flex: none;
+    border-radius: 5px; color: #fff; width: 104px; text-align: center;
+  }
+  .bg-yt { background: #dc2626; }
+  .bg-ig { background: linear-gradient(135deg, #c026d3, #e11d48); }
+  .bg-tt { background: #0f172a; border: 1px solid #22d3ee; }
+  .bg-x  { background: #000; border: 1px solid #52525b; }
+  .bg-am { background: #0284c7; }
+  .bg-ym { background: #e11d48; }
+  .bg-ap { background: #9333ea; }
+  .bg-sp { background: #16a34a; }
+  .red-item input[type="text"] {
+    flex: 1; min-width: 0; padding: 6px 9px; font-size: 12.5px; font-family: inherit;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 6px;
+  }
+  .red-item input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .agrupar-box {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); padding: 9px 12px;
+    text-align: left;
+  }
+  .agrupar-box input[type="checkbox"] {
+    width: 16px; height: 16px; cursor: pointer; accent-color: var(--accent); flex: none;
+  }
+  .agrupar-box label {
+    margin: 0; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer;
+  }
+
+  /* ---------- Acciones ---------- */
+  .grupos-accion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 700px) { .grupos-accion { grid-template-columns: 1fr; } }
+  .grupo-btn {
+    --c: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--c);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .grupo-btn.lt { --c: var(--c-lt); }
+  .grupo-btn.rs { --c: var(--c-rs); }
+  .grupo-btn.tk { --c: var(--c-tk); }
+  .grupo-btn.batch { --c: var(--c-batch); }
+  .grupo-btn > span {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: var(--text); text-transform: uppercase; font-weight: 700; letter-spacing: .6px;
+  }
+  .grupo-btn > span::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  .grupo-btn .fila { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.accion {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    flex: 1 1 auto;
+    padding: 9px 12px; font-size: 12.5px; font-weight: 650; font-family: inherit;
+    cursor: pointer; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-3); color: var(--text);
+    transition: background .15s, border-color .15s, transform .05s, filter .15s;
+    white-space: nowrap;
+  }
+  button.accion svg { width: 15px; height: 15px; flex: none; }
+  button.accion:hover { background: #2a3140; border-color: #4a5468; }
+  button.accion:active { transform: translateY(1px); }
+
+  .btn-exp-lt, .btn-exp-rs, .btn-exp-tk, .btn-exp-batch { border-color: transparent; color: #07101a; }
+  .btn-exp-lt    { background: var(--c-lt); }
+  .btn-exp-rs    { background: var(--c-rs); }
+  .btn-exp-tk    { background: var(--c-tk); }
+  .btn-exp-batch { background: var(--c-batch); }
+  .btn-exp-lt:hover, .btn-exp-rs:hover, .btn-exp-tk:hover, .btn-exp-batch:hover { filter: brightness(1.1); border-color: transparent; }
+  .btn-png, .btn-png-crop { background: transparent; border-color: var(--border-strong); }
+  .btn-png:hover, .btn-png-crop:hover { background: var(--surface-3); }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #2b3242; border-radius: 6px; border: 2px solid var(--bg); }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 20h12M3 12h8"/></svg>
+    </div>
+    <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
+    <div class="badges">
+      <span class="badge">v16</span>
+      <span class="badge accent">.WEBM Transparente</span>
+    </div>
+  </header>
+
+  <main class="app">
+
+  <!-- ============ COLUMNA IZQUIERDA: VISTA PREVIA + ACCIONES ============ -->
+  <section class="col-vista">
+    <div class="escenario">
+      <div class="escenario-cab">
+        <span class="rec"><i></i>Vista previa</span>
+        <span class="hint">El fondo ajedrezado representa la transparencia</span>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="lienzo" width="1920" height="1080"></canvas>
+      </div>
+      <div class="estado-barra">
+        <span class="punto"></span>
+        <p id="estado">Listo. Configura Lower Third, Redes Sociales / Podcast o Cinta de Noticias y previsualiza aquí.</p>
+      </div>
+    </div>
+
+    <div class="grupos-accion">
+      <div class="grupo-btn lt">
+        <span>Asset 1: Lower Third Completo</span>
+        <div class="fila">
+          <button class="accion btn-prev-lt" onclick="previsualizar('lt')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Probar LT</button>
+          <button class="accion btn-exp-lt" onclick="exportarWebM('lt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Video (.WEBM)</button>
+          <button class="accion btn-png" onclick="exportarPNG('lt', false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>PNG Completo</button>
+          <button class="accion btn-png-crop" onclick="exportarPNG('lt', true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>PNG Solo Barra</button>
+        </div>
+      </div>
+
+      <div class="grupo-btn rs">
+        <span>Asset 2: Solo Redes Sociales</span>
+        <div class="fila">
+          <button class="accion btn-prev-rs" onclick="previsualizar('rs')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Probar Redes</button>
+          <button class="accion btn-exp-rs" onclick="exportarWebM('rs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Video (.WEBM)</button>
+          <button class="accion btn-png" onclick="exportarPNG('rs', false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>PNG Completo</button>
+        </div>
+      </div>
+
+      <div class="grupo-btn tk">
+        <span>Asset 3: Cinta de Noticias</span>
+        <div class="fila">
+          <button class="accion btn-prev-tk" onclick="previsualizar('tk')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Probar Cinta</button>
+          <button class="accion btn-exp-tk" onclick="exportarWebM('tk')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Video Cinta (.WEBM)</button>
+        </div>
+      </div>
+
+      <div class="grupo-btn batch">
+        <span>Exportación en Lote</span>
+        <div class="fila">
+          <button class="accion btn-exp-batch" onclick="exportarLote()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Descargar Todo (.WEBM)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COLUMNA DERECHA: CONFIGURACIÓN ============ -->
+  <div class="contenedor-paneles">
+
+    <!-- PANEL 0: PERFILES / PRESETS -->
+    <div class="panel">
+      <div class="panel-titulo">
+        <span><span class="num">0</span>Perfiles / Presets Guardados (LocalStorage)</span>
+        <span class="nota">Guarda configuraciones recurrentes de conductores, invitados o cintas de noticias</span>
+      </div>
+      <div class="panel-cuerpo">
+        <div class="campo">
+          <label>Seleccionar Perfil</label>
+          <div class="fila-inline">
+            <select id="selPresets" onchange="cargarPresetSeleccionado()">
+              <option value="">-- Sin perfil seleccionado --</option>
+            </select>
+            <button class="btn-mini peligro" title="Eliminar perfil seleccionado" onclick="eliminarPreset()">🗑 Eliminar</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label>Guardar Configuración Actual Como</label>
+          <div class="fila-inline">
+            <input type="text" id="inpNombrePreset" placeholder="Ej: Darío Principal, Noticiero...">
+            <button class="btn-mini primario" onclick="guardarPreset()">💾 Guardar Perfil</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 1: FORMATO, TEXTOS, TAMAÑOS DE FUENTE Y TIEMPOS -->
+    <div class="panel">
+      <div class="panel-titulo">
+        <span><span class="num">1</span>Formato, Textos y Tiempos</span>
+        <span class="nota">Tamaños independientes (px base 1080p)</span>
+      </div>
+      <div class="panel-cuerpo">
+        <p class="sub">Formato y animación</p>
+        <div class="grid">
+          <div class="campo full">
+            <label>Resolución Exacta del Proyecto</label>
+            <select id="selFormato" onchange="cambiarFormato()">
+              <option value="1920x1080">Horizontal 16:9 Full HD (1920x1080)</option>
+              <option value="1280x720">Horizontal 16:9 HD (1280x720)</option>
+              <option value="3840x2160">Horizontal 16:9 4K (3840x2160)</option>
+              <option value="1080x1920">Vertical 9:16 Full HD (1080x1920)</option>
+              <option value="720x1280">Vertical 9:16 HD (720x1280)</option>
+              <option value="2160x3840">Vertical 9:16 4K (2160x3840)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Calidad Video (Bitrate)</label>
+            <select id="selBitrate">
+              <option value="12000000">Alta (12 Mbps)</option>
+              <option value="20000000" selected>Ultra Nítida (20 Mbps)</option>
+              <option value="35000000">Máxima 4K / Master (35 Mbps)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Animación Lower Third</label>
+            <select id="selAnimLT" onchange="actualizarControlesAncho(); previsualizar('lt')">
+              <option value="banda">1. Banda Completa + Fundido Alfa</option>
+              <option value="barrido" selected>2. Barrido Directo (Der → Izq)</option>
+              <option value="cortina">3. Despliegue de Cortina (Línea → Caja)</option>
+              <option value="ascenso">4. Ascenso Suave (Abajo → Arriba)</option>
+              <option value="elastico">5. Impulso Elástico (Rebote Suave)</option>
+              <option value="escala">6. Escala Cinemática (Zoom + Fade)</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="sub">Textos del Lower Third</p>
+        <div class="grid">
+          <div class="campo full">
+            <label>Sobretítulo (Eyebrow)</label>
+            <div class="fila-inline">
+              <input type="text" id="inpSobre" value="ENTREVISTA EXCLUSIVA" oninput="dibujarEstatico()">
+              <input type="number" id="inpSzSobre" value="24" min="10" max="120" step="1" title="Tamaño Sobretítulo (px)" oninput="dibujarEstatico()">
+              <span class="sufijo">px</span>
+            </div>
+          </div>
+          <div class="campo full">
+            <label>Título (Principal)</label>
+            <div class="fila-inline">
+              <input type="text" id="inpTitulo" value="Darío Díaz" oninput="dibujarEstatico()">
+              <input type="number" id="inpSzTitulo" value="54" min="16" max="180" step="1" title="Tamaño Título (px)" oninput="dibujarEstatico()">
+              <span class="sufijo">px</span>
+            </div>
+          </div>
+          <div class="campo full">
+            <label>Subtítulo (Cargo/Tema)</label>
+            <div class="fila-inline">
+              <input type="text" id="inpSub" value="Conductor • Al Fin Tenemos Podcast" oninput="dibujarEstatico()">
+              <input type="number" id="inpSzSub" value="28" min="12" max="130" step="1" title="Tamaño Subtítulo (px)" oninput="dibujarEstatico()">
+              <span class="sufijo">px</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="sub">Tiempos</p>
+        <div class="grid">
+          <div class="campo">
+            <label>Segundos quieto</label>
+            <input type="number" id="inpSegundos" value="3.5" step="0.5" min="0.5" oninput="dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Vel. anim. (s)</label>
+            <input type="number" id="inpAnim" value="0.6" step="0.1" min="0.2" oninput="dibujarEstatico()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: COLORES, ESTILO CAJA, LOGO, ANCHO Y SONIDO -->
+    <div class="panel">
+      <div class="panel-titulo">
+        <span><span class="num">2</span>Colores, Caja, Logo, Ancho y Sonido</span>
+        <span class="nota">Paleta por defecto</span>
+      </div>
+      <div class="panel-cuerpo">
+        <p class="sub">Paleta</p>
+        <div class="grid c3">
+          <div class="campo">
+            <label>Fondo</label>
+            <input type="color" id="colFondo" value="#513893" oninput="dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Acento</label>
+            <input type="color" id="colAcento" value="#f2bd3f" oninput="dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Sobretítulo</label>
+            <input type="color" id="colSobre" value="#2e98ae" oninput="dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Título</label>
+            <input type="color" id="colTitulo" value="#ffffff" oninput="dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Subtítulo</label>
+            <input type="color" id="colSub" value="#f2bd3f" oninput="dibujarEstatico()">
+          </div>
+        </div>
+
+        <p class="sub">Estilo de caja</p>
+        <div class="grid">
+          <div class="campo">
+            <label>Opacidad <span id="lblOpacidad">96%</span></label>
+            <input type="range" id="rngOpacidad" min="0" max="100" value="96" oninput="document.getElementById('lblOpacidad').innerText=this.value+'%'; dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Redondeo <span id="lblRadio">12px</span></label>
+            <input type="range" id="rngRadio" min="0" max="36" value="12" oninput="document.getElementById('lblRadio').innerText=this.value+'px'; dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Sombra <span id="lblSombra">18px</span></label>
+            <input type="range" id="rngSombra" min="0" max="45" value="18" oninput="document.getElementById('lblSombra').innerText=this.value+'px'; dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Margen Inf. <span id="lblMargenInf">160px</span></label>
+            <input type="range" id="rngMargenInf" min="0" max="450" value="160" oninput="document.getElementById('lblMargenInf').innerText=this.value+'px'; dibujarEstatico()">
+          </div>
+        </div>
+
+        <p class="sub">Logo y ancho</p>
+        <div class="grid">
+          <div class="campo full">
+            <label>Logo (Opcional)</label>
+            <div class="fila-inline">
+              <input type="file" id="inpLogo" accept="image/*" onchange="cargarLogo(event)">
+              <button class="btn-mini peligro" title="Quitar logo" onclick="quitarLogo()">✕</button>
+            </div>
+          </div>
+          <div class="campo full">
+            <label>Ancho Barra LT</label>
+            <div class="fila-inline">
+              <select id="selModoAncho" onchange="actualizarControlesAncho(); dibujarEstatico()">
+                <option value="auto" selected>Automático (Ceñido)</option>
+                <option value="fijo">Definido (px)</option>
+              </select>
+              <input type="number" id="inpAnchoFijo" value="720" min="300" max="3600" step="10" disabled oninput="dibujarEstatico()">
+              <span class="sufijo">px</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="sub">Audio</p>
+        <div class="grid">
+          <div class="campo full">
+            <label>Sonido (Preview &amp; Export)</label>
+            <select id="selSonido">
+              <option value="ninguno">Sin sonido (Solo video)</option>
+              <option value="whoosh" selected>Whoosh suave (Entrada/Salida)</option>
+              <option value="pop">Pop digital sutil</option>
+              <option value="cristal">Destello cristalino</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: REDES SOCIALES Y PODCAST -->
+    <div class="panel">
+      <div class="panel-titulo">
+        <span><span class="num">3</span>Redes Sociales y Podcast</span>
+        <span class="nota">Tamaño unificado para Asset 1 y Asset 2</span>
+      </div>
+      <div class="panel-cuerpo">
+        <p class="sub">Redes Sociales</p>
+        <div class="redes-lista">
+          <div class="red-item">
+            <input type="checkbox" id="chkYT" checked onchange="dibujarEstatico()">
+            <span class="red-badge bg-yt">YouTube</span>
+            <input type="text" id="txtYT" value="@AlFinTenemosPodcast" oninput="dibujarEstatico()">
+          </div>
+          <div class="red-item">
+            <input type="checkbox" id="chkIG" checked onchange="dibujarEstatico()">
+            <span class="red-badge bg-ig">Instagram</span>
+            <input type="text" id="txtIG" value="@inddiaz" oninput="dibujarEstatico()">
+          </div>
+          <div class="red-item">
+            <input type="checkbox" id="chkTT" onchange="dibujarEstatico()">
+            <span class="red-badge bg-tt">TikTok</span>
+            <input type="text" id="txtTT" value="@mitiktok" oninput="dibujarEstatico()">
+          </div>
+          <div class="red-item">
+            <input type="checkbox" id="chkX" onchange="dibujarEstatico()">
+            <span class="red-badge bg-x">X</span>
+            <input type="text" id="txtX" value="@miusuario_x" oninput="dibujarEstatico()">
+          </div>
+        </div>
+
+        <p class="sub">Plataformas de Podcast</p>
+        <div class="redes-lista">
+          <div class="red-item">
+            <input type="checkbox" id="chkAM" onchange="dibujarEstatico()">
+            <span class="red-badge bg-am">Amazon Music</span>
+            <input type="text" id="txtAM" value="@AlFinTenemosPodcast" oninput="dibujarEstatico()">
+          </div>
+          <div class="red-item">
+            <input type="checkbox" id="chkYM" onchange="dibujarEstatico()">
+            <span class="red-badge bg-ym">YouTube Music</span>
+            <input type="text" id="txtYM" value="@AlFinTenemosPodcast" oninput="dibujarEstatico()">
+          </div>
+          <div class="red-item">
+            <input type="checkbox" id="chkAP" onchange="dibujarEstatico()">
+            <span class="red-badge bg-ap">Apple Podcast</span>
+            <input type="text" id="txtAP" value="@AlFinTenemosPodcast" oninput="dibujarEstatico()">
+          </div>
+          <div class="red-item">
+            <input type="checkbox" id="chkSP" onchange="dibujarEstatico()">
+            <span class="red-badge bg-sp">Spotify</span>
+            <input type="text" id="txtSP" value="@AlFinTenemosPodcast" oninput="dibujarEstatico()">
+          </div>
+        </div>
+
+        <div class="agrupar-box">
+          <input type="checkbox" id="chkAgruparNombre" onchange="dibujarEstatico()">
+          <label for="chkAgruparNombre">Juntar redes sociales y podcast bajo un mismo nombre (si coinciden, muestra un solo nombre y apila/junta sus íconos)</label>
+        </div>
+
+        <div class="grid">
+          <div class="campo full">
+            <label>Tamaño Redes y Podcast (Asset 1 y 2) <span id="lblTamRedes">115%</span></label>
+            <input type="range" id="rngTamRedes" min="60" max="220" value="115" oninput="document.getElementById('lblTamRedes').innerText=this.value+'%'; dibujarEstatico()">
+          </div>
+          <div class="campo">
+            <label>Animación Solo Redes</label>
+            <select id="selAnimRS" onchange="previsualizar('rs')">
+              <option value="cascada">1. Cascada Lateral</option>
+              <option value="pildora">2. Despliegue Píldora</option>
+              <option value="pop">3. Pop Elástico Escalonado</option>
+              <option value="fade">4. Fundido Suave</option>
+              <option value="secuencia-pildora">5. Secuencia Uno a Uno (Despliegue Píldora)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Ubicación Solo Redes</label>
+            <select id="selPosRS" onchange="dibujarEstatico('rs')">
+              <option value="abajo-izq">Abajo Izquierda</option>
+              <option value="abajo-centro">Abajo Centro</option>
+              <option value="abajo-der">Abajo Derecha</option>
+              <option value="arriba-der">Arriba Derecha</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: CINTA DE NOTICIAS (NEWS TICKER ANCHO COMPLETO) -->
+    <div class="panel">
+      <div class="panel-titulo">
+        <span><span class="num">4</span>Cinta de Noticias</span>
+        <span class="nota">Barra de ancho completo con desplazamiento continuo · Usa "•" o "|" para separar titulares</span>
+      </div>
+      <div class="panel-cuerpo">
+        <div class="grid">
+          <div class="campo full">
+            <label>Etiqueta Fija (Opcional)</label>
+            <input type="text" id="inpEtiquetaTicker" value="ÚLTIMO MINUTO" oninput="dibujarEstatico('tk')">
+          </div>
+          <div class="campo full">
+            <label>Texto de la Cinta de Noticias (tan largo como quieras)</label>
+            <input type="text" id="inpTextoTicker" value="BIENVENIDOS A AL FIN TENEMOS PODCAST • SUSCRÍBETE EN YOUTUBE Y SPOTIFY • DÉJANOS TUS COMENTARIOS EN EL CHAT EN VIVO • NUEVO EPISODIO TODAS LAS SEMANAS" oninput="dibujarEstatico('tk')">
+          </div>
+          <div class="campo">
+            <label>Dirección</label>
+            <select id="selDirTicker" onchange="dibujarEstatico('tk')">
+              <option value="izq" selected>← Derecha a Izquierda (Clásica)</option>
+              <option value="der">→ Izquierda a Derecha</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Ubicación</label>
+            <select id="selPosTicker" onchange="dibujarEstatico('tk')">
+              <option value="abajo" selected>Abajo (Ancho completo)</option>
+              <option value="arriba">Arriba (Ancho completo)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Velocidad <span id="lblVelTicker">260 px/s</span></label>
+            <input type="range" id="rngVelTicker" min="60" max="900" step="10" value="260" oninput="document.getElementById('lblVelTicker').innerText=this.value+' px/s'; dibujarEstatico('tk')">
+          </div>
+          <div class="campo">
+            <label>Tam. Texto (px)</label>
+            <input type="number" id="inpSzTicker" value="30" min="14" max="90" step="1" oninput="dibujarEstatico('tk')">
+          </div>
+          <div class="campo full">
+            <label>Duración <span id="lblDurTicker">Auto</span></label>
+            <div class="fila-inline">
+              <select id="selModoDurTicker" onchange="actualizarControlesTicker(); dibujarEstatico('tk')">
+                <option value="auto" selected>1 Pasada Completa</option>
+                <option value="fija">Segundos fijos</option>
+              </select>
+              <input type="number" id="inpSegTicker" value="10" min="2" max="120" step="1" disabled oninput="dibujarEstatico('tk')">
+              <span class="sufijo">s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  </main>
+
+<script>
+  const canvas = document.getElementById("lienzo");
+  const ctx = canvas.getContext("2d", { alpha: true });
+  const estado = document.getElementById("estado");
+  const FPS = 60;
+  const PAD_SILENCIO = 0.25;
+  const STORAGE_KEY = "lt_generador_presets_v16";
+
+  let animacionActiva = false;
+  let imagenLogoOriginal = null;
+  let imagenLogoDataURL = null;
+  let cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
+  let cacheSVGTickerStrip = { key: "", canvas: null, w: 0, h: 0 };
+  let ultimoModoVista = "lt";
+
+  // --- INTERPOLACIONES ---
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInCubic(t) { return t * t * t; }
+  function easeOutBack(t) {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+  function easeInBack(t) {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return c3 * t * t * t - c1 * t * t;
+  }
+
+  function hexToRgba(hex, alpha) {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function escaparXML(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  // --- ICONOS VECTORIALES SVG PUROS (REDES + PODCAST) ---
+  function generarIconoSVG(tipo, x, y, size) {
+    const r = (size * 0.22).toFixed(2);
+    if (tipo === "yt") {
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#ff0000"/>
+          <polygon points="${(size*0.38).toFixed(2)},${(size*0.28).toFixed(2)} ${(size*0.38).toFixed(2)},${(size*0.72).toFixed(2)} ${(size*0.74).toFixed(2)},${(size*0.50).toFixed(2)}" fill="#ffffff"/>
+        </g>`;
+    } else if (tipo === "ig") {
+      const gradId = `igGrad_${Math.round(x)}_${Math.round(y)}`;
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f58529"/>
+              <stop offset="50%" stop-color="#dd2a7b"/>
+              <stop offset="100%" stop-color="#8134af"/>
+            </linearGradient>
+          </defs>
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="url(#${gradId})"/>
+          <rect x="${(size*0.2).toFixed(2)}" y="${(size*0.2).toFixed(2)}" width="${(size*0.6).toFixed(2)}" height="${(size*0.6).toFixed(2)}" rx="${(size*0.14).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}"/>
+          <circle cx="${(size*0.5).toFixed(2)}" cy="${(size*0.5).toFixed(2)}" r="${(size*0.16).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}"/>
+          <circle cx="${(size*0.68).toFixed(2)}" cy="${(size*0.32).toFixed(2)}" r="${(size*0.048).toFixed(2)}" fill="#ffffff"/>
+        </g>`;
+    } else if (tipo === "tt") {
+      const fs = (size * 0.64).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#09090b" stroke="#25f4ee" stroke-width="1.8"/>
+          <text x="${(size*0.27).toFixed(2)}" y="${(size*0.74).toFixed(2)}" font-family="Arial, sans-serif" font-weight="bold" font-size="${fs}" fill="#fe2c55">♪</text>
+          <text x="${(size*0.23).toFixed(2)}" y="${(size*0.70).toFixed(2)}" font-family="Arial, sans-serif" font-weight="bold" font-size="${fs}" fill="#25f4ee">♪</text>
+          <text x="${(size*0.25).toFixed(2)}" y="${(size*0.72).toFixed(2)}" font-family="Arial, sans-serif" font-weight="bold" font-size="${fs}" fill="#ffffff">♪</text>
+        </g>`;
+    } else if (tipo === "x") {
+      const fs = (size * 0.64).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#000000" stroke="#52525b" stroke-width="1.5"/>
+          <text x="${(size*0.22).toFixed(2)}" y="${(size*0.73).toFixed(2)}" font-family="Arial, sans-serif" font-weight="bold" font-size="${fs}" fill="#ffffff">𝕏</text>
+        </g>`;
+    } else if (tipo === "am") {
+      const sw = Math.max(1.8, size * 0.09).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#0284c7"/>
+          <path d="M ${(size*0.24).toFixed(2)} ${(size*0.60).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.78).toFixed(2)} ${(size*0.76).toFixed(2)} ${(size*0.58).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+          <circle cx="${(size*0.50).toFixed(2)}" cy="${(size*0.38).toFixed(2)}" r="${(size*0.13).toFixed(2)}" fill="#ffffff"/>
+        </g>`;
+    } else if (tipo === "ym") {
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#e11d48"/>
+          <circle cx="${(size*0.5).toFixed(2)}" cy="${(size*0.5).toFixed(2)}" r="${(size*0.28).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}"/>
+          <polygon points="${(size*0.43).toFixed(2)},${(size*0.36).toFixed(2)} ${(size*0.43).toFixed(2)},${(size*0.64).toFixed(2)} ${(size*0.67).toFixed(2)},${(size*0.50).toFixed(2)}" fill="#ffffff"/>
+        </g>`;
+    } else if (tipo === "ap") {
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#9333ea"/>
+          <circle cx="${(size*0.5).toFixed(2)}" cy="${(size*0.42).toFixed(2)}" r="${(size*0.13).toFixed(2)}" fill="#ffffff"/>
+          <path d="M ${(size*0.36).toFixed(2)} ${(size*0.76).toFixed(2)} L ${(size*0.44).toFixed(2)} ${(size*0.56).toFixed(2)} L ${(size*0.56).toFixed(2)} ${(size*0.56).toFixed(2)} L ${(size*0.64).toFixed(2)} ${(size*0.76).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>`;
+    } else if (tipo === "sp") {
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#16a34a"/>
+          <path d="M ${(size*0.25).toFixed(2)} ${(size*0.38).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.30).toFixed(2)} ${(size*0.75).toFixed(2)} ${(size*0.40).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+          <path d="M ${(size*0.28).toFixed(2)} ${(size*0.52).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.45).toFixed(2)} ${(size*0.72).toFixed(2)} ${(size*0.54).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+          <path d="M ${(size*0.32).toFixed(2)} ${(size*0.66).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.60).toFixed(2)} ${(size*0.68).toFixed(2)} ${(size*0.68).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+        </g>`;
+    }
+    return "";
+  }
+
+  function dibujarIconoRedCanvas(tipo, x, y, size) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    const s = Math.round(size);
+    const r = Math.round(s * 0.22);
+
+    if (tipo === "yt") {
+      ctx.fillStyle = "#ff0000";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(Math.round(s * 0.38), Math.round(s * 0.28));
+      ctx.lineTo(Math.round(s * 0.38), Math.round(s * 0.72));
+      ctx.lineTo(Math.round(s * 0.74), Math.round(s * 0.50));
+      ctx.closePath();
+      ctx.fill();
+    } else if (tipo === "ig") {
+      const grad = ctx.createLinearGradient(0, s, s, 0);
+      grad.addColorStop(0, "#f58529");
+      grad.addColorStop(0.5, "#dd2a7b");
+      grad.addColorStop(1, "#8134af");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, Math.round(s * 0.08));
+      ctx.strokeRect(Math.round(s * 0.2), Math.round(s * 0.2), Math.round(s * 0.6), Math.round(s * 0.6));
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.5, s * 0.16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(s * 0.68, s * 0.32, Math.max(1.5, s * 0.05), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (tipo === "tt") {
+      ctx.fillStyle = "#09090b";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fill();
+      ctx.strokeStyle = "#25f4ee";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, s - 2, s - 2);
+      ctx.fillStyle = "#fe2c55";
+      ctx.font = `bold ${Math.round(s * 0.64)}px Arial, sans-serif`;
+      ctx.fillText("♪", Math.round(s * 0.27), Math.round(s * 0.74));
+      ctx.fillStyle = "#25f4ee";
+      ctx.fillText("♪", Math.round(s * 0.23), Math.round(s * 0.70));
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("♪", Math.round(s * 0.25), Math.round(s * 0.72));
+    } else if (tipo === "x") {
+      ctx.fillStyle = "#000000";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fill();
+      ctx.strokeStyle = "#52525b";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(1, 1, s - 2, s - 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${Math.round(s * 0.64)}px Arial, sans-serif`;
+      ctx.fillText("𝕏", Math.round(s * 0.22), Math.round(s * 0.73));
+    } else if (tipo === "am") {
+      ctx.fillStyle = "#0284c7";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, Math.round(s * 0.09));
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(s * 0.24, s * 0.60);
+      ctx.quadraticCurveTo(s * 0.50, s * 0.78, s * 0.76, s * 0.58);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(s * 0.50, s * 0.38, s * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (tipo === "ym") {
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, Math.round(s * 0.08));
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.5, s * 0.28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(s * 0.43, s * 0.36);
+      ctx.lineTo(s * 0.43, s * 0.64);
+      ctx.lineTo(s * 0.67, s * 0.50);
+      ctx.closePath();
+      ctx.fill();
+    } else if (tipo === "ap") {
+      ctx.fillStyle = "#9333ea";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.42, s * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, Math.round(s * 0.08));
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(s * 0.36, s * 0.76);
+      ctx.lineTo(s * 0.44, s * 0.56);
+      ctx.lineTo(s * 0.56, s * 0.56);
+      ctx.lineTo(s * 0.64, s * 0.76);
+      ctx.stroke();
+    } else if (tipo === "sp") {
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, r);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, Math.round(s * 0.08));
+      ctx.lineCap = "round";
+      [[0.25, 0.38, 0.50, 0.30, 0.75, 0.40],
+       [0.28, 0.52, 0.50, 0.45, 0.72, 0.54],
+       [0.32, 0.66, 0.50, 0.60, 0.68, 0.68]].forEach(([x1, y1, cx, cy, x2, y2]) => {
+        ctx.beginPath();
+        ctx.moveTo(s * x1, s * y1);
+        ctx.quadraticCurveTo(s * cx, s * cy, s * x2, s * y2);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
+  // --- GENERADOR DE TARJETA LT EN SVG CON GEOMETRICPRECISION + SUPERSAMPLING 2X ---
+  function construirClaveSVG(d) {
+    return JSON.stringify({
+      w: d.anchoBarra, h: d.altoBarra, animLT: d.animLT,
+      sobre: d.sobre, titulo: d.titulo, sub: d.sub,
+      szSobre: d.szSobre, szTitulo: d.szTitulo, szSub: d.szSub,
+      ySobre: d.ySobre, yTitulo: d.yTitulo, ySub: d.ySub, yInicioRedes: d.yInicioRedes,
+      colFondo: d.colFondo, opacidad: d.opacidad, colAcento: d.colAcento,
+      colSobre: d.colSobre, colTitulo: d.colTitulo, colSub: d.colSub,
+      radioBorde: d.radioBorde, sombraBlur: d.sombraBlur,
+      redes: d.redes, agruparPorNombre: d.agruparPorNombre,
+      escalaRedes: d.escalaRedes, factorRes: d.factorRes,
+      tieneLogo: !!imagenLogoDataURL, logoLen: imagenLogoDataURL ? imagenLogoDataURL.length : 0
+    });
+  }
+
+  function actualizarCacheSVGCard(d, callbackListo = null) {
+    const key = construirClaveSVG(d);
+    if (cacheSVGCard.key === key && cacheSVGCard.canvas) {
+      if (callbackListo) callbackListo();
+      return;
+    }
+
+    const pad = Math.max(40, Math.ceil(d.sombraBlur * 2.2));
+    const totalW = d.anchoBarra + pad * 2;
+    const totalH = d.altoBarra + pad * 2;
+    const xTexto = d.baseIzq + d.margenLogo;
+
+    let redesSVG = "";
+    if (d.tieneRedes) {
+      let curY = d.yInicioRedes;
+      ctx.font = d.fontRedLT;
+      const gapIcono = Math.max(3, Math.round(4 * d.factorRes));
+      d.filasRedes.forEach(fila => {
+        let curX = xTexto;
+        fila.forEach(r => {
+          r.iconos.forEach((tipoIcono, idxIcon) => {
+            const ix = curX + idxIcon * (d.iconSizeLT + gapIcono);
+            redesSVG += generarIconoSVG(tipoIcono, ix, curY, d.iconSizeLT);
+          });
+          curX += r.anchoIconos + Math.round(8 * d.factorRes);
+          const yTextRed = Math.round(curY + d.iconSizeLT * 0.78);
+          redesSVG += `<text x="${curX}" y="${yTextRed}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="700" font-size="${d.fontSizeRedLT}px" fill="#f4f4f5" filter="url(#txtShadow)">${escaparXML(r.texto)}</text>`;
+          curX += Math.ceil(ctx.measureText(r.texto).width) + d.gapRedX;
+        });
+        curY += d.altoFilaRed + d.gapRedY;
+      });
+    }
+
+    let acentoSVG = "";
+    if (d.animLT === "banda") {
+      const offsetMarcador = Math.round((d.esVertical ? 40 : 80) * d.factorRes);
+      acentoSVG = `
+        <rect x="0" y="0" width="${d.anchoBarra}" height="${Math.round(6 * d.factorRes)}" fill="${d.colAcento}"/>
+        <rect x="${offsetMarcador}" y="${Math.round(18 * d.factorRes)}" width="${Math.round(10 * d.factorRes)}" height="${d.altoBarra - Math.round(36 * d.factorRes)}" fill="${d.colAcento}"/>
+      `;
+    } else {
+      acentoSVG = `<rect x="0" y="0" width="${d.anchoBordeAcento}" height="${d.altoBarra}" fill="${d.colAcento}"/>`;
+    }
+
+    const logoSVG = imagenLogoDataURL
+      ? `<image href="${imagenLogoDataURL}" x="${d.baseIzq}" y="${d.padLogoV}" width="${d.anchoLogo}" height="${d.hLogo}" preserveAspectRatio="xMidYMid meet"/>`
+      : "";
+
+    const shadowFilter = d.sombraBlur > 0
+      ? `<filter id="boxShadow" x="-30%" y="-30%" width="160%" height="160%">
+           <feDropShadow dx="0" dy="${Math.round(d.sombraBlur * 0.35)}" stdDeviation="${(d.sombraBlur * 0.5).toFixed(2)}" flood-color="#000000" flood-opacity="0.58"/>
+         </filter>`
+      : `<filter id="boxShadow"></filter>`;
+
+    const textShadowFilter = `
+      <filter id="txtShadow" x="-10%" y="-10%" width="120%" height="120%">
+        <feDropShadow dx="0" dy="${Math.max(1, Math.round(1.5 * d.factorRes))}" stdDeviation="${Math.max(0.8, 1.1 * d.factorRes).toFixed(2)}" flood-color="#000000" flood-opacity="0.45"/>
+      </filter>
+    `;
+
+    const strokeW = Math.max(1, (1.5 * d.factorRes)).toFixed(2);
+
+    const textoSobreSVG = d.sobre.trim()
+      ? `<text x="${xTexto}" y="${d.ySobre}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="700" font-size="${d.szSobre}px" letter-spacing="0.4px" fill="${d.colSobre}" filter="url(#txtShadow)">${escaparXML(d.sobre)}</text>`
+      : "";
+
+    const textoTituloSVG = d.titulo.trim()
+      ? `<text x="${xTexto}" y="${d.yTitulo}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="800" font-size="${d.szTitulo}px" fill="${d.colTitulo}" filter="url(#txtShadow)">${escaparXML(d.titulo)}</text>`
+      : "";
+
+    const textoSubSVG = d.sub.trim()
+      ? `<text x="${xTexto}" y="${d.ySub}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="600" font-size="${d.szSub}px" fill="${d.colSub}" filter="url(#txtShadow)">${escaparXML(d.sub)}</text>`
+      : "";
+
+    const svgString = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}"
+           text-rendering="geometricPrecision" shape-rendering="geometricPrecision" image-rendering="optimizeQuality">
+        <defs>
+          ${shadowFilter}
+          ${textShadowFilter}
+          <clipPath id="cardClip">
+            <rect x="0" y="0" width="${d.anchoBarra}" height="${d.altoBarra}" rx="${d.radioBorde}" ry="${d.radioBorde}"/>
+          </clipPath>
+        </defs>
+        <g transform="translate(${pad}, ${pad})">
+          <rect x="0" y="0" width="${d.anchoBarra}" height="${d.altoBarra}" rx="${d.radioBorde}" ry="${d.radioBorde}"
+                fill="${hexToRgba(d.colFondo, d.opacidad)}" filter="url(#boxShadow)"/>
+          <g clip-path="url(#cardClip)">
+            ${acentoSVG}
+            ${logoSVG}
+            ${textoSobreSVG}
+            ${textoTituloSVG}
+            ${textoSubSVG}
+            ${redesSVG}
+          </g>
+          <rect x="0" y="0" width="${d.anchoBarra}" height="${d.altoBarra}" rx="${d.radioBorde}" ry="${d.radioBorde}"
+                fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="${strokeW}"/>
+        </g>
+      </svg>
+    `;
+
+    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const ss = 2;
+      const hiCanvas = document.createElement("canvas");
+      hiCanvas.width = totalW * ss;
+      hiCanvas.height = totalH * ss;
+      const hiCtx = hiCanvas.getContext("2d");
+      hiCtx.imageSmoothingEnabled = true;
+      hiCtx.imageSmoothingQuality = "high";
+      hiCtx.drawImage(img, 0, 0, totalW * ss, totalH * ss);
+
+      const finalCanvas = document.createElement("canvas");
+      finalCanvas.width = totalW;
+      finalCanvas.height = totalH;
+      const fCtx = finalCanvas.getContext("2d");
+      fCtx.imageSmoothingEnabled = true;
+      fCtx.imageSmoothingQuality = "high";
+      fCtx.drawImage(hiCanvas, 0, 0, totalW * ss, totalH * ss, 0, 0, totalW, totalH);
+
+      URL.revokeObjectURL(url);
+      cacheSVGCard = { key, canvas: finalCanvas, pad, w: d.anchoBarra, h: d.altoBarra };
+
+      if (!animacionActiva && ultimoModoVista === "lt") {
+        const tMid = PAD_SILENCIO + d.durAnim + 0.1;
+        dibujarFrameLT(tMid, d);
+      }
+      if (callbackListo) callbackListo();
+    };
+    img.src = url;
+  }
+
+  // --- TEXTURA SVG SUAVE PARA LA TIRA DE TEXTO DE LA CINTA DE NOTICIAS ---
+  function actualizarCacheSVGTicker(d, callbackListo = null) {
+    const tk = d.ticker;
+    const key = JSON.stringify({
+      texto: tk.texto, sz: tk.szTexto, col: d.colTitulo, h: tk.altoBarra, factorRes: d.factorRes
+    });
+
+    if (cacheSVGTickerStrip.key === key && cacheSVGTickerStrip.canvas) {
+      if (callbackListo) callbackListo();
+      return;
+    }
+
+    const wStrip = Math.max(100, tk.anchoTexto + 40);
+    const hStrip = tk.altoBarra;
+    const yText = Math.round(hStrip * 0.5 + tk.szTexto * 0.34);
+
+    const svgString = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${wStrip}" height="${hStrip}" viewBox="0 0 ${wStrip} ${hStrip}"
+           text-rendering="geometricPrecision" shape-rendering="geometricPrecision">
+        <defs>
+          <filter id="tkTxtShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="${Math.max(1, Math.round(1.5 * d.factorRes))}" stdDeviation="${Math.max(0.8, 1.0 * d.factorRes).toFixed(2)}" flood-color="#000000" flood-opacity="0.45"/>
+          </filter>
+        </defs>
+        <text x="10" y="${yText}" font-family="Segoe UI, system-ui, Arial, sans-serif" font-weight="700" font-size="${tk.szTexto}px" letter-spacing="0.5px" fill="${d.colTitulo}" filter="url(#tkTxtShadow)">${escaparXML(tk.texto)}</text>
+      </svg>
+    `;
+
+    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const ss = 2;
+      const hiCanvas = document.createElement("canvas");
+      hiCanvas.width = wStrip * ss;
+      hiCanvas.height = hStrip * ss;
+      const hiCtx = hiCanvas.getContext("2d");
+      hiCtx.imageSmoothingEnabled = true;
+      hiCtx.imageSmoothingQuality = "high";
+      hiCtx.drawImage(img, 0, 0, wStrip * ss, hStrip * ss);
+
+      const finalCanvas = document.createElement("canvas");
+      finalCanvas.width = wStrip;
+      finalCanvas.height = hStrip;
+      const fCtx = finalCanvas.getContext("2d");
+      fCtx.imageSmoothingEnabled = true;
+      fCtx.imageSmoothingQuality = "high";
+      fCtx.drawImage(hiCanvas, 0, 0, wStrip * ss, hStrip * ss, 0, 0, wStrip, hStrip);
+
+      URL.revokeObjectURL(url);
+      cacheSVGTickerStrip = { key, canvas: finalCanvas, w: wStrip, h: hStrip };
+
+      if (!animacionActiva && ultimoModoVista === "tk") {
+        const tMid = PAD_SILENCIO + d.durAnim + (tk.durDesplazamiento * 0.35);
+        dibujarFrameTK(tMid, d);
+      }
+      if (callbackListo) callbackListo();
+    };
+    img.src = url;
+  }
+
+  // --- GESTIÓN DE PRESETS EN LOCALSTORAGE ---
+  function obtenerPresetsGuardados() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function actualizarSelectPresets(seleccionarNombre = "") {
+    const sel = document.getElementById("selPresets");
+    const presets = obtenerPresetsGuardados();
+    sel.innerHTML = '<option value="">-- Sin perfil seleccionado --</option>';
+    Object.keys(presets).sort().forEach(nombre => {
+      const opt = document.createElement("option");
+      opt.value = nombre;
+      opt.textContent = nombre;
+      if (nombre === seleccionarNombre) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function guardarPreset() {
+    const nombreInput = document.getElementById("inpNombrePreset").value.trim();
+    const nombreSelect = document.getElementById("selPresets").value;
+    const nombre = nombreInput || nombreSelect;
+    if (!nombre) {
+      estado.innerText = "Escribe un nombre para guardar el perfil.";
+      return;
+    }
+
+    const presets = obtenerPresetsGuardados();
+    presets[nombre] = {
+      formato: document.getElementById("selFormato").value,
+      bitrate: document.getElementById("selBitrate").value,
+      animLT: document.getElementById("selAnimLT").value,
+      sobre: document.getElementById("inpSobre").value,
+      szSobre: document.getElementById("inpSzSobre").value,
+      titulo: document.getElementById("inpTitulo").value,
+      szTitulo: document.getElementById("inpSzTitulo").value,
+      sub: document.getElementById("inpSub").value,
+      szSub: document.getElementById("inpSzSub").value,
+      segundos: document.getElementById("inpSegundos").value,
+      anim: document.getElementById("inpAnim").value,
+      colFondo: document.getElementById("colFondo").value,
+      opacidad: document.getElementById("rngOpacidad").value,
+      colAcento: document.getElementById("colAcento").value,
+      colSobre: document.getElementById("colSobre").value,
+      colTitulo: document.getElementById("colTitulo").value,
+      colSub: document.getElementById("colSub").value,
+      radio: document.getElementById("rngRadio").value,
+      sombra: document.getElementById("rngSombra").value,
+      margenInf: document.getElementById("rngMargenInf").value,
+      modoAncho: document.getElementById("selModoAncho").value,
+      anchoFijo: document.getElementById("inpAnchoFijo").value,
+      sonido: document.getElementById("selSonido").value,
+      chkYT: document.getElementById("chkYT").checked,
+      txtYT: document.getElementById("txtYT").value,
+      chkIG: document.getElementById("chkIG").checked,
+      txtIG: document.getElementById("txtIG").value,
+      chkTT: document.getElementById("chkTT").checked,
+      txtTT: document.getElementById("txtTT").value,
+      chkX: document.getElementById("chkX").checked,
+      txtX: document.getElementById("txtX").value,
+      chkAM: document.getElementById("chkAM").checked,
+      txtAM: document.getElementById("txtAM").value,
+      chkYM: document.getElementById("chkYM").checked,
+      txtYM: document.getElementById("txtYM").value,
+      chkAP: document.getElementById("chkAP").checked,
+      txtAP: document.getElementById("txtAP").value,
+      chkSP: document.getElementById("chkSP").checked,
+      txtSP: document.getElementById("txtSP").value,
+      agruparNombre: document.getElementById("chkAgruparNombre").checked,
+      tamRedes: document.getElementById("rngTamRedes").value,
+      animRS: document.getElementById("selAnimRS").value,
+      posRS: document.getElementById("selPosRS").value,
+      etiquetaTicker: document.getElementById("inpEtiquetaTicker").value,
+      textoTicker: document.getElementById("inpTextoTicker").value,
+      dirTicker: document.getElementById("selDirTicker").value,
+      velTicker: document.getElementById("rngVelTicker").value,
+      szTicker: document.getElementById("inpSzTicker").value,
+      modoDurTicker: document.getElementById("selModoDurTicker").value,
+      segTicker: document.getElementById("inpSegTicker").value,
+      posTicker: document.getElementById("selPosTicker").value
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+    document.getElementById("inpNombrePreset").value = "";
+    actualizarSelectPresets(nombre);
+    estado.innerText = `Perfil "${nombre}" guardado correctamente.`;
+  }
+
+  function cargarPresetSeleccionado() {
+    const nombre = document.getElementById("selPresets").value;
+    if (!nombre) return;
+    const presets = obtenerPresetsGuardados();
+    const p = presets[nombre];
+    if (!p) return;
+
+    document.getElementById("selFormato").value = p.formato || "1920x1080";
+    document.getElementById("selBitrate").value = p.bitrate || "20000000";
+    document.getElementById("selAnimLT").value = p.animLT || "barrido";
+    document.getElementById("inpSobre").value = p.sobre ?? "";
+    document.getElementById("inpSzSobre").value = p.szSobre ?? 24;
+    document.getElementById("inpTitulo").value = p.titulo ?? "";
+    document.getElementById("inpSzTitulo").value = p.szTitulo ?? 54;
+    document.getElementById("inpSub").value = p.sub ?? "";
+    document.getElementById("inpSzSub").value = p.szSub ?? 28;
+    document.getElementById("inpSegundos").value = p.segundos ?? 3.5;
+    document.getElementById("inpAnim").value = p.anim ?? 0.6;
+    document.getElementById("colFondo").value = p.colFondo || "#513893";
+    document.getElementById("rngOpacidad").value = p.opacidad ?? 96;
+    document.getElementById("lblOpacidad").innerText = (p.opacidad ?? 96) + "%";
+    document.getElementById("colAcento").value = p.colAcento || "#f2bd3f";
+    document.getElementById("colSobre").value = p.colSobre || "#2e98ae";
+    document.getElementById("colTitulo").value = p.colTitulo || "#ffffff";
+    document.getElementById("colSub").value = p.colSub || "#f2bd3f";
+    document.getElementById("rngRadio").value = p.radio ?? 12;
+    document.getElementById("lblRadio").innerText = (p.radio ?? 12) + "px";
+    document.getElementById("rngSombra").value = p.sombra ?? 18;
+    document.getElementById("lblSombra").innerText = (p.sombra ?? 18) + "px";
+    document.getElementById("rngMargenInf").value = p.margenInf ?? 160;
+    document.getElementById("lblMargenInf").innerText = (p.margenInf ?? 160) + "px";
+    document.getElementById("selModoAncho").value = p.modoAncho || "auto";
+    document.getElementById("inpAnchoFijo").value = p.anchoFijo ?? 720;
+    document.getElementById("selSonido").value = p.sonido || "whoosh";
+    document.getElementById("chkYT").checked = !!p.chkYT;
+    document.getElementById("txtYT").value = p.txtYT ?? "";
+    document.getElementById("chkIG").checked = !!p.chkIG;
+    document.getElementById("txtIG").value = p.txtIG ?? "";
+    document.getElementById("chkTT").checked = !!p.chkTT;
+    document.getElementById("txtTT").value = p.txtTT ?? "";
+    document.getElementById("chkX").checked = !!p.chkX;
+    document.getElementById("txtX").value = p.txtX ?? "";
+    document.getElementById("chkAM").checked = !!p.chkAM;
+    document.getElementById("txtAM").value = p.txtAM ?? "@AlFinTenemosPodcast";
+    document.getElementById("chkYM").checked = !!p.chkYM;
+    document.getElementById("txtYM").value = p.txtYM ?? "@AlFinTenemosPodcast";
+    document.getElementById("chkAP").checked = !!p.chkAP;
+    document.getElementById("txtAP").value = p.txtAP ?? "@AlFinTenemosPodcast";
+    document.getElementById("chkSP").checked = !!p.chkSP;
+    document.getElementById("txtSP").value = p.txtSP ?? "@AlFinTenemosPodcast";
+    document.getElementById("chkAgruparNombre").checked = !!p.agruparNombre;
+    document.getElementById("rngTamRedes").value = p.tamRedes ?? 115;
+    document.getElementById("lblTamRedes").innerText = (p.tamRedes ?? 115) + "%";
+    document.getElementById("selAnimRS").value = p.animRS || "cascada";
+    document.getElementById("selPosRS").value = p.posRS || "abajo-izq";
+
+    document.getElementById("inpEtiquetaTicker").value = p.etiquetaTicker ?? "ÚLTIMO MINUTO";
+    document.getElementById("inpTextoTicker").value = p.textoTicker ?? "";
+    document.getElementById("selDirTicker").value = p.dirTicker || "izq";
+    document.getElementById("rngVelTicker").value = p.velTicker ?? 260;
+    document.getElementById("lblVelTicker").innerText = (p.velTicker ?? 260) + " px/s";
+    document.getElementById("inpSzTicker").value = p.szTicker ?? 30;
+    document.getElementById("selModoDurTicker").value = p.modoDurTicker || "auto";
+    document.getElementById("inpSegTicker").value = p.segTicker ?? 10;
+    document.getElementById("selPosTicker").value = p.posTicker || "abajo";
+
+    actualizarControlesAncho();
+    actualizarControlesTicker();
+    cambiarFormato();
+    estado.innerText = `Perfil "${nombre}" cargado.`;
+  }
+
+  function eliminarPreset() {
+    const nombre = document.getElementById("selPresets").value;
+    if (!nombre) {
+      estado.innerText = "Selecciona un perfil de la lista para eliminarlo.";
+      return;
+    }
+    const presets = obtenerPresetsGuardados();
+    delete presets[nombre];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+    actualizarSelectPresets();
+    estado.innerText = `Perfil "${nombre}" eliminado.`;
+  }
+
+  function cambiarFormato() {
+    const val = document.getElementById("selFormato").value;
+    const [w, h] = val.split("x").map(Number);
+    canvas.width = w;
+    canvas.height = h;
+    const rngMargen = document.getElementById("rngMargenInf");
+    if (h > w && parseInt(rngMargen.value, 10) < 180) {
+      rngMargen.value = 220;
+      document.getElementById("lblMargenInf").innerText = "220px";
+    } else if (w > h && parseInt(rngMargen.value, 10) > 150) {
+      rngMargen.value = 90;
+      document.getElementById("lblMargenInf").innerText = "90px";
+    }
+    if (Math.max(w, h) >= 3840) {
+      document.getElementById("selBitrate").value = "35000000";
+    }
+    dibujarEstatico(ultimoModoVista);
+  }
+
+  function actualizarControlesAncho() {
+    const anim = document.getElementById("selAnimLT").value;
+    const selModo = document.getElementById("selModoAncho");
+    const inpFijo = document.getElementById("inpAnchoFijo");
+    if (anim === "banda") {
+      selModo.disabled = true;
+      inpFijo.disabled = true;
+    } else {
+      selModo.disabled = false;
+      inpFijo.disabled = (selModo.value !== "fijo");
+    }
+  }
+
+  function actualizarControlesTicker() {
+    const modo = document.getElementById("selModoDurTicker").value;
+    document.getElementById("inpSegTicker").disabled = (modo !== "fija");
+  }
+
+  function cargarLogo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      imagenLogoDataURL = ev.target.result;
+      const img = new Image();
+      img.onload = () => {
+        imagenLogoOriginal = img;
+        cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
+        dibujarEstatico(ultimoModoVista);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function quitarLogo() {
+    imagenLogoOriginal = null;
+    imagenLogoDataURL = null;
+    cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
+    document.getElementById("inpLogo").value = "";
+    dibujarEstatico(ultimoModoVista);
+  }
+
+  function obtenerRedesActivas() {
+    const fuentes = [
+      { chk: "chkYT", txt: "txtYT", tipo: "yt" },
+      { chk: "chkIG", txt: "txtIG", tipo: "ig" },
+      { chk: "chkTT", txt: "txtTT", tipo: "tt" },
+      { chk: "chkX",  txt: "txtX",  tipo: "x"  },
+      { chk: "chkAM", txt: "txtAM", tipo: "am" },
+      { chk: "chkYM", txt: "txtYM", tipo: "ym" },
+      { chk: "chkAP", txt: "txtAP", tipo: "ap" },
+      { chk: "chkSP", txt: "txtSP", tipo: "sp" }
+    ];
+
+    const seleccionadas = [];
+    fuentes.forEach(f => {
+      const elChk = document.getElementById(f.chk);
+      const elTxt = document.getElementById(f.txt);
+      const val = elTxt ? elTxt.value.trim() : "";
+      if (elChk && elChk.checked && val) {
+        seleccionadas.push({ tipo: f.tipo, texto: val });
+      }
+    });
+
+    const agrupar = document.getElementById("chkAgruparNombre").checked;
+    if (!agrupar) {
+      return seleccionadas.map(item => ({
+        iconos: [item.tipo],
+        texto: item.texto
+      }));
+    }
+
+    const grupos = [];
+    const mapaIndice = new Map();
+
+    seleccionadas.forEach(item => {
+      const clave = item.texto.toLowerCase();
+      if (mapaIndice.has(clave)) {
+        const idx = mapaIndice.get(clave);
+        if (!grupos[idx].iconos.includes(item.tipo)) {
+          grupos[idx].iconos.push(item.tipo);
+        }
+      } else {
+        mapaIndice.set(clave, grupos.length);
+        grupos.push({
+          iconos: [item.tipo],
+          texto: item.texto
+        });
+      }
+    });
+
+    return grupos;
+  }
+
+  function obtenerParametros() {
+    const esVertical = canvas.height > canvas.width;
+    const ladoCorto = Math.min(canvas.width, canvas.height);
+    const factorRes = ladoCorto / 1080;
+
+    const animLT = document.getElementById("selAnimLT").value;
+    const animRS = document.getElementById("selAnimRS").value;
+    const posRS = document.getElementById("selPosRS").value;
+    const agruparPorNombre = document.getElementById("chkAgruparNombre").checked;
+
+    const sobre = document.getElementById("inpSobre").value;
+    const titulo = document.getElementById("inpTitulo").value;
+    const sub = document.getElementById("inpSub").value;
+
+    const segQuieto = Math.max(0.2, parseFloat(document.getElementById("inpSegundos").value) || 3.5);
+    const durAnim = Math.max(0.15, parseFloat(document.getElementById("inpAnim").value) || 0.6);
+    const durTotal = (PAD_SILENCIO * 2) + (durAnim * 2) + segQuieto;
+
+    const redes = obtenerRedesActivas();
+    const tieneRedes = redes.length > 0;
+    const durCicloUnItemRS = (durAnim * 2) + segQuieto;
+    const durTotalRS = (animRS === "secuencia-pildora" && tieneRedes)
+      ? (PAD_SILENCIO * 2) + (redes.length * durCicloUnItemRS)
+      : durTotal;
+
+    const colFondo = document.getElementById("colFondo").value;
+    const opacidad = parseInt(document.getElementById("rngOpacidad").value, 10) / 100;
+    const colAcento = document.getElementById("colAcento").value;
+    const colSobre = document.getElementById("colSobre").value;
+    const colTitulo = document.getElementById("colTitulo").value;
+    const colSub = document.getElementById("colSub").value;
+    const radioBorde = animLT === "banda" ? 0 : Math.round(parseInt(document.getElementById("rngRadio").value, 10) * factorRes);
+    const sombraBlur = Math.round(parseInt(document.getElementById("rngSombra").value, 10) * factorRes);
+
+    const escalaRedes = (parseInt(document.getElementById("rngTamRedes").value, 10) / 100) * factorRes;
+
+    const baseSzSobre = Math.max(8, parseInt(document.getElementById("inpSzSobre").value, 10) || 24);
+    const baseSzTitulo = Math.max(10, parseInt(document.getElementById("inpSzTitulo").value, 10) || 54);
+    const baseSzSub = Math.max(8, parseInt(document.getElementById("inpSzSub").value, 10) || 28);
+
+    const szSobre = Math.round(baseSzSobre * factorRes);
+    const szTitulo = Math.round(baseSzTitulo * factorRes);
+    const szSub = Math.round(baseSzSub * factorRes);
+
+    const fontSobre = `700 ${szSobre}px 'Segoe UI', Arial, sans-serif`;
+    const fontTitulo = `800 ${szTitulo}px 'Segoe UI', Arial, sans-serif`;
+    const fontSub = `600 ${szSub}px 'Segoe UI', Arial, sans-serif`;
+
+    ctx.font = fontSobre;
+    const wSobre = sobre.trim() ? Math.ceil(ctx.measureText(sobre).width) : 0;
+    ctx.font = fontTitulo;
+    const wTitulo = titulo.trim() ? Math.ceil(ctx.measureText(titulo).width) : 0;
+    ctx.font = fontSub;
+    const wSub = sub.trim() ? Math.ceil(ctx.measureText(sub).width) : 0;
+
+    const iconSizeLT = Math.max(16, Math.round(26 * escalaRedes));
+    const fontSizeRedLT = Math.max(14, Math.round(21 * escalaRedes));
+    const fontRedLT = `700 ${fontSizeRedLT}px 'Segoe UI', Arial, sans-serif`;
+    const gapRedX = Math.round(22 * escalaRedes);
+    const gapRedY = Math.round(12 * escalaRedes);
+    const gapIcono = Math.max(3, Math.round(4 * factorRes));
+    ctx.font = fontRedLT;
+
+    const redesMedias = redes.map(r => {
+      const anchoIconos = r.iconos.length * iconSizeLT + Math.max(0, r.iconos.length - 1) * gapIcono;
+      const anchoItem = anchoIconos + Math.round(8 * factorRes) + Math.ceil(ctx.measureText(r.texto).width);
+      return { ...r, anchoIconos, anchoItem };
+    });
+
+    const anchoUnaLineaRedes = redesMedias.reduce((acc, r, i) => acc + r.anchoItem + (i > 0 ? gapRedX : 0), 0);
+
+    const padTopCaja = Math.round(20 * factorRes);
+    const padBotCaja = Math.round(20 * factorRes);
+    const gapEntreTextos = Math.round(10 * factorRes);
+
+    let cursorY = padTopCaja;
+    let ySobre = 0;
+    if (sobre.trim()) {
+      ySobre = Math.round(cursorY + szSobre * 0.85);
+      cursorY += szSobre + gapEntreTextos;
+    }
+
+    let yTitulo = 0;
+    if (titulo.trim()) {
+      yTitulo = Math.round(cursorY + szTitulo * 0.85);
+      cursorY += szTitulo + gapEntreTextos;
+    }
+
+    let ySub = 0;
+    if (sub.trim()) {
+      ySub = Math.round(cursorY + szSub * 0.85);
+      cursorY += szSub + gapEntreTextos;
+    }
+
+    const yInicioRedes = tieneRedes ? Math.round(cursorY + Math.round(4 * factorRes)) : cursorY;
+    const altoFilaRed = Math.max(iconSizeLT, Math.round(fontSizeRedLT * 1.25));
+
+    const altoPrelim = tieneRedes
+      ? yInicioRedes + altoFilaRed + padBotCaja
+      : Math.max(Math.round(90 * factorRes), cursorY - gapEntreTextos + padBotCaja);
+
+    const anchoBordeAcento = Math.max(8, Math.round(12 * factorRes));
+    const baseIzq = animLT === "banda"
+      ? Math.round((esVertical ? 65 : 110) * factorRes)
+      : anchoBordeAcento + Math.round(22 * factorRes);
+
+    const padDer = Math.round(36 * factorRes);
+    const maxWCanvas = canvas.width - Math.round((esVertical ? 80 : 160) * factorRes);
+
+    const padLogoV = Math.round(16 * factorRes);
+    const hLogoPrelim = Math.max(24, altoPrelim - padLogoV * 2);
+    const anchoLogoPrelim = imagenLogoOriginal
+      ? Math.round(hLogoPrelim * (imagenLogoOriginal.width / imagenLogoOriginal.height))
+      : 0;
+    const margenLogoPrelim = imagenLogoOriginal ? anchoLogoPrelim + Math.round(22 * factorRes) : 0;
+
+    let anchoBarra;
+    if (animLT === "banda") {
+      anchoBarra = canvas.width;
+    } else if (document.getElementById("selModoAncho").value === "fijo") {
+      anchoBarra = Math.min(canvas.width - 40, Math.round(parseInt(document.getElementById("inpAnchoFijo").value, 10) || 720));
+    } else {
+      const minW = Math.round((esVertical ? 340 : 420) * factorRes);
+      const maxTextoSinRedes = Math.max(wSobre, wTitulo, wSub);
+      const anchoDeseado = Math.max(maxTextoSinRedes, anchoUnaLineaRedes) + baseIzq + margenLogoPrelim + padDer;
+      anchoBarra = Math.min(maxWCanvas, Math.max(minW, Math.round(anchoDeseado)));
+    }
+
+    const anchoDispTexto = Math.max(140, anchoBarra - baseIzq - margenLogoPrelim - padDer + 6);
+    const filasRedes = [];
+    let filaActual = [];
+    let anchoFilaActual = 0;
+
+    redesMedias.forEach(item => {
+      const extraGap = filaActual.length > 0 ? gapRedX : 0;
+      if (filaActual.length > 0 && (anchoFilaActual + extraGap + item.anchoItem > anchoDispTexto)) {
+        filasRedes.push(filaActual);
+        filaActual = [item];
+        anchoFilaActual = item.anchoItem;
+      } else {
+        filaActual.push(item);
+        anchoFilaActual += extraGap + item.anchoItem;
+      }
+    });
+    if (filaActual.length > 0) filasRedes.push(filaActual);
+
+    const numFilasRedes = filasRedes.length;
+    const altoBarra = tieneRedes
+      ? yInicioRedes + (numFilasRedes * altoFilaRed) + ((numFilasRedes - 1) * gapRedY) + padBotCaja
+      : Math.max(Math.round(90 * factorRes), cursorY - gapEntreTextos + padBotCaja);
+
+    const hLogo = Math.max(24, altoBarra - padLogoV * 2);
+    const anchoLogo = imagenLogoOriginal
+      ? Math.round(hLogo * (imagenLogoOriginal.width / imagenLogoOriginal.height))
+      : 0;
+    const margenLogo = imagenLogoOriginal ? anchoLogo + Math.round(22 * factorRes) : 0;
+
+    if (animLT !== "banda" && document.getElementById("selModoAncho").value === "auto") {
+      const maxFilaW = filasRedes.reduce((maxF, fila) => {
+        const wF = fila.reduce((acc, it, idx) => acc + it.anchoItem + (idx > 0 ? gapRedX : 0), 0);
+        return Math.max(maxF, wF);
+      }, 0);
+      const maxContenido = Math.max(wSobre, wTitulo, wSub, maxFilaW);
+      const minW = Math.round((esVertical ? 340 : 420) * factorRes);
+      anchoBarra = Math.min(maxWCanvas, Math.max(minW, Math.round(maxContenido + baseIzq + margenLogo + padDer)));
+    }
+
+    const margenInf = Math.round(parseInt(document.getElementById("rngMargenInf").value, 10) * factorRes);
+    const posY = Math.round(canvas.height - altoBarra - margenInf);
+    const posXFinal = animLT === "banda" ? 0 : Math.round((esVertical ? 40 : 80) * factorRes);
+
+    // --- PARÁMETROS DE LA CINTA DE NOTICIAS (ASSET 3) ---
+    const etiquetaTk = document.getElementById("inpEtiquetaTicker").value.trim();
+    const textoTk = document.getElementById("inpTextoTicker").value.trim();
+    const dirTk = document.getElementById("selDirTicker").value;
+    const velBaseTk = parseInt(document.getElementById("rngVelTicker").value, 10) || 260;
+    const velPxSegTk = velBaseTk * factorRes;
+    const baseSzTk = Math.max(12, parseInt(document.getElementById("inpSzTicker").value, 10) || 30);
+    const szTextoTk = Math.round(baseSzTk * factorRes);
+    const posTk = document.getElementById("selPosTicker").value;
+
+    const altoBarraTk = Math.round(szTextoTk * 2.15);
+    const posYTk = posTk === "arriba"
+      ? Math.round(margenInf * 0.5)
+      : Math.round(canvas.height - altoBarraTk - margenInf);
+
+    ctx.font = `700 ${szTextoTk}px 'Segoe UI', Arial, sans-serif`;
+    const anchoTextoTk = textoTk ? Math.ceil(ctx.measureText(textoTk).width) : 0;
+
+    ctx.font = `800 ${Math.round(szTextoTk * 0.86)}px 'Segoe UI', Arial, sans-serif`;
+    const anchoEtiquetaTk = etiquetaTk
+      ? Math.ceil(ctx.measureText(etiquetaTk).width) + Math.round(44 * factorRes)
+      : 0;
+
+    const anchoAreaDesplazamiento = Math.max(200, canvas.width - anchoEtiquetaTk);
+    const distanciaUnaPasada = anchoAreaDesplazamiento + anchoTextoTk + Math.round(80 * factorRes);
+    const modoDurTk = document.getElementById("selModoDurTicker").value;
+    const durDesplazamiento = modoDurTk === "fija"
+      ? Math.max(1, parseFloat(document.getElementById("inpSegTicker").value) || 10)
+      : Math.max(1.5, distanciaUnaPasada / Math.max(30, velPxSegTk));
+
+    const durTotalTk = (PAD_SILENCIO * 2) + (durAnim * 2) + durDesplazamiento;
+
+    const ticker = {
+      etiqueta: etiquetaTk,
+      texto: textoTk,
+      dir: dirTk,
+      velPxSeg: velPxSegTk,
+      szTexto: szTextoTk,
+      pos: posTk,
+      altoBarra: altoBarraTk,
+      posY: posYTk,
+      anchoTexto: anchoTextoTk,
+      anchoEtiqueta: anchoEtiquetaTk,
+      anchoAreaDesplazamiento,
+      distanciaUnaPasada,
+      modoDur: modoDurTk,
+      durDesplazamiento,
+      durTotal: durTotalTk
+    };
+
+    document.getElementById("lblDurTicker").innerText = modoDurTk === "auto"
+      ? `${durTotalTk.toFixed(1)}s`
+      : "Fija";
+
+    return {
+      esVertical, factorRes, animLT, animRS, posRS, agruparPorNombre,
+      sobre, titulo, sub,
+      segQuieto, durAnim, durTotal, durTotalRS, durCicloUnItemRS,
+      colFondo, opacidad, colAcento, colSobre, colTitulo, colSub,
+      radioBorde, sombraBlur, anchoBordeAcento,
+      redes, filasRedes, gapRedX, gapRedY, gapIcono, altoFilaRed, yInicioRedes,
+      escalaRedes,
+      iconSizeLT, fontRedLT, fontSizeRedLT, tieneRedes,
+      szSobre, szTitulo, szSub,
+      fontSobre, fontTitulo, fontSub, ySobre, yTitulo, ySub,
+      anchoBarra, altoBarra, posY, posXFinal,
+      anchoLogo, hLogo, padLogoV, margenLogo, baseIzq,
+      ticker
+    };
+  }
+
+  // --- RENDER ASSET 1: LOWER THIRD ---
+  function dibujarContenidoLT(d) {
+    if (cacheSVGCard.canvas) {
+      ctx.drawImage(cacheSVGCard.canvas, -cacheSVGCard.pad, -cacheSVGCard.pad);
+    }
+  }
+
+  function dibujarFrameLT(t, d) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (t < PAD_SILENCIO || t > d.durTotal - PAD_SILENCIO) return;
+
+    const tEfectivo = t - PAD_SILENCIO;
+    let fase = "quieto", p = 1;
+    if (tEfectivo < d.durAnim) {
+      fase = "entrada";
+      p = Math.max(0, Math.min(1, tEfectivo / d.durAnim));
+    } else if (tEfectivo > d.durAnim + d.segQuieto) {
+      fase = "salida";
+      p = Math.max(0, Math.min(1, (tEfectivo - d.durAnim - d.segQuieto) / d.durAnim));
+    }
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    if (d.animLT === "banda") {
+      let alpha = 1;
+      if (fase === "entrada") alpha = easeOutCubic(p);
+      else if (fase === "salida") alpha = 1 - easeInCubic(p);
+      ctx.globalAlpha = alpha;
+      ctx.translate(0, d.posY);
+      dibujarContenidoLT(d);
+    } else if (d.animLT === "barrido") {
+      let x = d.posXFinal;
+      if (fase === "entrada") x = Math.round(canvas.width - (canvas.width - d.posXFinal) * easeOutCubic(p));
+      else if (fase === "salida") x = Math.round(d.posXFinal - (d.posXFinal + d.anchoBarra) * easeInCubic(p));
+      ctx.translate(x, d.posY);
+      dibujarContenidoLT(d);
+    } else if (d.animLT === "cortina") {
+      let fAncho = 1, fAlto = 1;
+      if (fase === "entrada") {
+        fAlto = easeOutCubic(Math.min(1, p / 0.35));
+        fAncho = p < 0.35 ? 0 : easeOutCubic((p - 0.35) / 0.65);
+      } else if (fase === "salida") {
+        fAncho = p > 0.65 ? 0 : 1 - easeInCubic(p / 0.65);
+        fAlto = p < 0.65 ? 1 : 1 - easeInCubic((p - 0.65) / 0.35);
+      }
+      const wVis = Math.round(d.anchoBordeAcento + (d.anchoBarra - d.anchoBordeAcento) * fAncho);
+      const hVis = Math.round(d.altoBarra * fAlto);
+      const yOff = Math.round((d.altoBarra - hVis) / 2);
+      ctx.translate(d.posXFinal, d.posY);
+      ctx.beginPath();
+      ctx.rect(-30, yOff - 30, wVis + 60, hVis + 60);
+      ctx.clip();
+      dibujarContenidoLT(d);
+    } else if (d.animLT === "ascenso") {
+      let y = d.posY, alpha = 1;
+      if (fase === "entrada") { const e = easeOutCubic(p); y = Math.round(d.posY + 65 * d.factorRes * (1 - e)); alpha = e; }
+      else if (fase === "salida") { const e = easeInCubic(p); y = Math.round(d.posY + 65 * d.factorRes * e); alpha = 1 - e; }
+      ctx.globalAlpha = alpha;
+      ctx.translate(d.posXFinal, y);
+      dibujarContenidoLT(d);
+    } else if (d.animLT === "elastico") {
+      let x = d.posXFinal;
+      if (fase === "entrada") x = Math.round(canvas.width - (canvas.width - d.posXFinal) * easeOutBack(p));
+      else if (fase === "salida") x = Math.round(d.posXFinal - (d.posXFinal + d.anchoBarra) * easeInBack(p));
+      ctx.translate(x, d.posY);
+      dibujarContenidoLT(d);
+    } else if (d.animLT === "escala") {
+      let esc = 1, alpha = 1;
+      if (fase === "entrada") { const e = easeOutCubic(p); esc = 0.85 + 0.15 * e; alpha = e; }
+      else if (fase === "salida") { const e = easeInCubic(p); esc = 1 - 0.15 * e; alpha = 1 - e; }
+      ctx.globalAlpha = alpha;
+      ctx.translate(Math.round(d.posXFinal + d.anchoBarra / 2), Math.round(d.posY + d.altoBarra / 2));
+      ctx.scale(esc, esc);
+      ctx.translate(-Math.round(d.anchoBarra / 2), -Math.round(d.altoBarra / 2));
+      dibujarContenidoLT(d);
+    }
+
+    ctx.restore();
+  }
+
+  // --- HELPER PARA DIBUJAR UNA PÍLDORA INDIVIDUAL DE RED/PODCAST ---
+  function dibujarPildoraRS(it, x, y, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, scale) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    const cx = Math.round(x + it.ancho / 2);
+    const cy = Math.round(y + altoPildora / 2);
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.translate(-Math.round(it.ancho / 2), -Math.round(altoPildora / 2));
+
+    if (d.sombraBlur > 0) {
+      ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+      ctx.shadowBlur = Math.round(d.sombraBlur * 0.8);
+      ctx.shadowOffsetY = Math.round(d.sombraBlur * 0.25);
+    }
+
+    ctx.fillStyle = hexToRgba(d.colFondo, d.opacidad);
+    ctx.beginPath();
+    ctx.roundRect(0, 0, it.ancho, altoPildora, Math.round(altoPildora / 2));
+    ctx.fill();
+
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    ctx.strokeStyle = d.colAcento;
+    ctx.lineWidth = Math.max(2, Math.round(2 * d.factorRes));
+    ctx.stroke();
+
+    it.iconos.forEach((tipoIcono, idxIcon) => {
+      const ix = padX + idxIcon * (iconSize + gapIcono);
+      dibujarIconoRedCanvas(tipoIcono, ix, padY, iconSize);
+    });
+    ctx.fillStyle = d.colTitulo;
+    ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
+    ctx.fillText(it.texto, padX + it.anchoIconos + Math.round(10 * esc), Math.round(padY + iconSize * 0.78));
+
+    ctx.restore();
+  }
+
+  // --- RENDER ASSET 2: SOLO REDES SOCIALES Y PODCAST ---
+  function dibujarFrameRS(t, d) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const durMax = d.durTotalRS;
+    if (!d.tieneRedes || t < PAD_SILENCIO || t > durMax - PAD_SILENCIO) return;
+
+    const esc = d.escalaRedes;
+    const iconSize = d.iconSizeLT;
+    const fontSize = d.fontSizeRedLT;
+    const padX = Math.round(16 * esc);
+    const padY = Math.round(11 * esc);
+    const altoPildora = iconSize + padY * 2;
+    const gap = Math.round(14 * esc);
+    const gapIcono = Math.max(3, Math.round(4 * d.factorRes));
+
+    ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
+
+    const items = d.redes.map(r => {
+      const anchoIconos = r.iconos.length * iconSize + Math.max(0, r.iconos.length - 1) * gapIcono;
+      const wTexto = Math.ceil(ctx.measureText(r.texto).width);
+      return { ...r, anchoIconos, ancho: padX * 2 + anchoIconos + Math.round(10 * esc) + wTexto };
+    });
+
+    const margenX = Math.round((d.esVertical ? 40 : 80) * d.factorRes);
+    const margenY = Math.round(parseInt(document.getElementById("rngMargenInf").value, 10) * d.factorRes);
+
+    // --- MODO 5: SECUENCIA UNO A UNO (DESPLIEGUE PÍLDORA) ---
+    if (d.animRS === "secuencia-pildora") {
+      const tEfectivo = t - PAD_SILENCIO;
+      const durCiclo = d.durCicloUnItemRS;
+      const idxActivo = Math.min(items.length - 1, Math.floor(tEfectivo / durCiclo));
+      const tLocal = tEfectivo - (idxActivo * durCiclo);
+      if (tLocal < 0 || tLocal > durCiclo) return;
+
+      let offY = 0, alpha = 1;
+      if (tLocal < d.durAnim) {
+        const p = Math.max(0, Math.min(1, tLocal / d.durAnim));
+        const e = easeOutCubic(p);
+        offY = Math.round(40 * d.factorRes * (1 - e));
+        alpha = e;
+      } else if (tLocal > d.durAnim + d.segQuieto) {
+        const p = Math.max(0, Math.min(1, (tLocal - d.durAnim - d.segQuieto) / d.durAnim));
+        const e = easeInCubic(p);
+        offY = Math.round(40 * d.factorRes * e);
+        alpha = 1 - e;
+      }
+
+      const it = items[idxActivo];
+      let baseX = margenX;
+      let baseY = Math.round(canvas.height - altoPildora - margenY);
+
+      if (d.posRS === "abajo-centro") {
+        baseX = Math.round((canvas.width - it.ancho) / 2);
+      } else if (d.posRS === "abajo-der") {
+        baseX = Math.round(canvas.width - it.ancho - margenX);
+      } else if (d.posRS === "arriba-der") {
+        baseX = Math.round(canvas.width - it.ancho - margenX);
+        baseY = Math.round((d.esVertical ? 110 : 70) * d.factorRes);
+      }
+
+      dibujarPildoraRS(it, baseX, baseY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, 1);
+      return;
+    }
+
+    // --- MODOS 1 a 4: TODAS LAS PÍLDORAS EN PANTALLA ---
+    const tEfectivo = t - PAD_SILENCIO;
+    let fase = "quieto", p = 1;
+    if (tEfectivo < d.durAnim) {
+      fase = "entrada";
+      p = Math.max(0, Math.min(1, tEfectivo / d.durAnim));
+    } else if (tEfectivo > d.durAnim + d.segQuieto) {
+      fase = "salida";
+      p = Math.max(0, Math.min(1, (tEfectivo - d.durAnim - d.segQuieto) / d.durAnim));
+    }
+
+    const apilarVertical = d.esVertical && items.length > 2;
+    let totalW = 0, totalH = 0;
+
+    if (apilarVertical) {
+      totalW = Math.max(...items.map(it => it.ancho));
+      totalH = items.length * altoPildora + (items.length - 1) * gap;
+    } else {
+      totalW = items.reduce((acc, it) => acc + it.ancho, 0) + (items.length - 1) * gap;
+      totalH = altoPildora;
+    }
+
+    let baseX = margenX, baseY = Math.round(canvas.height - totalH - margenY);
+
+    if (d.posRS === "abajo-centro") {
+      baseX = Math.round((canvas.width - totalW) / 2);
+    } else if (d.posRS === "abajo-der") {
+      baseX = Math.round(canvas.width - totalW - margenX);
+    } else if (d.posRS === "arriba-der") {
+      baseX = Math.round(canvas.width - totalW - margenX);
+      baseY = Math.round((d.esVertical ? 110 : 70) * d.factorRes);
+    }
+
+    let curX = baseX, curY = baseY;
+
+    items.forEach((it, idx) => {
+      const delay = idx * 0.08;
+      let pLocal = p;
+      if (fase === "entrada") pLocal = Math.max(0, Math.min(1, (p - delay) / (1 - delay * (items.length - 1) * 0.5 || 1)));
+      if (fase === "salida") pLocal = Math.max(0, Math.min(1, (p - delay) / (1 - delay * (items.length - 1) * 0.5 || 1)));
+
+      let offX = 0, offY = 0, alpha = 1, scale = 1;
+
+      if (d.animRS === "cascada") {
+        if (fase === "entrada") { const e = easeOutCubic(pLocal); offX = Math.round(80 * d.factorRes * (1 - e)); alpha = e; }
+        else if (fase === "salida") { const e = easeInCubic(pLocal); offX = -Math.round(80 * d.factorRes * e); alpha = 1 - e; }
+      } else if (d.animRS === "pildora") {
+        if (fase === "entrada") { const e = easeOutCubic(pLocal); offY = Math.round(40 * d.factorRes * (1 - e)); alpha = e; }
+        else if (fase === "salida") { const e = easeInCubic(pLocal); offY = Math.round(40 * d.factorRes * e); alpha = 1 - e; }
+      } else if (d.animRS === "pop") {
+        if (fase === "entrada") { const e = easeOutBack(pLocal); scale = Math.max(0.01, e); alpha = Math.min(1, pLocal * 2); }
+        else if (fase === "salida") { const e = easeInBack(pLocal); scale = Math.max(0.01, 1 - e); alpha = Math.max(0, 1 - pLocal * 1.5); }
+      } else if (d.animRS === "fade") {
+        if (fase === "entrada") alpha = easeOutCubic(pLocal);
+        else if (fase === "salida") alpha = 1 - easeInCubic(pLocal);
+      }
+
+      dibujarPildoraRS(it, curX + offX, curY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, scale);
+
+      if (apilarVertical) curY += altoPildora + gap;
+      else curX += it.ancho + gap;
+    });
+  }
+
+  // --- RENDER ASSET 3: CINTA DE NOTICIAS (ANCHO COMPLETO DE PANTALLA) ---
+  function dibujarFrameTK(t, d) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const tk = d.ticker;
+    if (!tk.texto || t < PAD_SILENCIO || t > tk.durTotal - PAD_SILENCIO) return;
+
+    const tEfectivo = t - PAD_SILENCIO;
+    let alpha = 1, slideY = 0;
+    const despVertical = (tk.pos === "arriba" ? -1 : 1) * Math.round(35 * d.factorRes);
+
+    if (tEfectivo < d.durAnim) {
+      const e = easeOutCubic(Math.max(0, Math.min(1, tEfectivo / d.durAnim)));
+      alpha = e;
+      slideY = Math.round(despVertical * (1 - e));
+    } else if (tEfectivo > d.durAnim + tk.durDesplazamiento) {
+      const e = easeInCubic(Math.max(0, Math.min(1, (tEfectivo - d.durAnim - tk.durDesplazamiento) / d.durAnim)));
+      alpha = 1 - e;
+      slideY = Math.round(despVertical * e);
+    }
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(0, tk.posY + slideY);
+
+    if (d.sombraBlur > 0) {
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = d.sombraBlur;
+      ctx.shadowOffsetY = Math.round(d.sombraBlur * (tk.pos === "arriba" ? 0.3 : -0.3));
+    }
+
+    ctx.fillStyle = hexToRgba(d.colFondo, d.opacidad);
+    ctx.fillRect(0, 0, canvas.width, tk.altoBarra);
+
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    const grosorLinea = Math.max(3, Math.round(4 * d.factorRes));
+    ctx.fillStyle = d.colAcento;
+    ctx.fillRect(0, 0, canvas.width, grosorLinea);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+    ctx.fillRect(0, tk.altoBarra - Math.max(1, Math.round(1.5 * d.factorRes)), canvas.width, Math.max(1, Math.round(1.5 * d.factorRes)));
+
+    const tScroll = Math.max(0, tEfectivo - d.durAnim * 0.3);
+    const xInicioZona = tk.anchoEtiqueta;
+    const wZona = canvas.width - xInicioZona;
+    const ciclo = wZona + tk.anchoTexto + Math.round(90 * d.factorRes);
+    const recorrido = (tScroll * tk.velPxSeg) % ciclo;
+
+    let xTexto;
+    if (tk.dir === "izq") {
+      xTexto = canvas.width - recorrido;
+    } else {
+      xTexto = (xInicioZona - tk.anchoTexto) + recorrido;
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(xInicioZona, 0, wZona, tk.altoBarra);
+    ctx.clip();
+
+    if (cacheSVGTickerStrip.canvas) {
+      ctx.drawImage(cacheSVGTickerStrip.canvas, Math.round(xTexto - 10), 0);
+    } else {
+      ctx.fillStyle = d.colTitulo;
+      ctx.font = `700 ${tk.szTexto}px 'Segoe UI', Arial, sans-serif`;
+      ctx.fillText(tk.texto, Math.round(xTexto), Math.round(tk.altoBarra * 0.5 + tk.szTexto * 0.34));
+    }
+    ctx.restore();
+
+    if (tk.etiqueta && tk.anchoEtiqueta > 0) {
+      ctx.fillStyle = d.colAcento;
+      ctx.fillRect(0, 0, tk.anchoEtiqueta, tk.altoBarra);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      ctx.fillRect(tk.anchoEtiqueta - Math.max(2, Math.round(3 * d.factorRes)), 0, Math.max(2, Math.round(3 * d.factorRes)), tk.altoBarra);
+
+      const szEtiq = Math.round(tk.szTexto * 0.86);
+      ctx.fillStyle = "#121215";
+      ctx.font = `800 ${szEtiq}px 'Segoe UI', Arial, sans-serif`;
+      ctx.fillText(tk.etiqueta, Math.round(22 * d.factorRes), Math.round(tk.altoBarra * 0.5 + szEtiq * 0.34));
+    }
+
+    ctx.restore();
+  }
+
+  function dibujarEstatico(modo) {
+    if (modo) ultimoModoVista = modo;
+    if (animacionActiva) return;
+    const d = obtenerParametros();
+    if (ultimoModoVista === "rs") {
+      const tMid = PAD_SILENCIO + d.durAnim + 0.1;
+      dibujarFrameRS(tMid, d);
+    } else if (ultimoModoVista === "tk") {
+      actualizarCacheSVGTicker(d, () => {
+        const tMid = PAD_SILENCIO + d.durAnim + (d.ticker.durDesplazamiento * 0.35);
+        dibujarFrameTK(tMid, d);
+      });
+    } else {
+      const tMid = PAD_SILENCIO + d.durAnim + 0.1;
+      actualizarCacheSVGCard(d, () => dibujarFrameLT(tMid, d));
+    }
+  }
+
+  // --- EXPORTAR PNG TRANSPARENTE (COMPLETO O RECORTADO SOLO BARRA) ---
+  function exportarPNG(modo, soloBarra = false) {
+    if (animacionActiva) return;
+    ultimoModoVista = modo;
+    const d = obtenerParametros();
+
+    if (modo === "rs" && !d.tieneRedes) {
+      estado.innerText = "Marca al menos una red social o plataforma de podcast antes de exportar PNG.";
+      return;
+    }
+
+    const ejecutarDescarga = () => {
+      const sufijoFmt = `${canvas.width}x${canvas.height}`;
+      if (modo === "lt" && soloBarra && cacheSVGCard.canvas) {
+        cacheSVGCard.canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const nombreBase = `${(d.titulo.trim().replace(/[^a-z0-9]/gi, '_').toLowerCase() || "lower_third")}_recorte_HD`;
+          a.href = url;
+          a.download = `${nombreBase}.png`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          estado.innerText = `¡PNG recortado sin compresión descargado como ${nombreBase}.png!`;
+        }, "image/png");
+        return;
+      }
+
+      const tMid = PAD_SILENCIO + d.durAnim + 0.1;
+      if (modo === "rs") dibujarFrameRS(tMid, d);
+      else dibujarFrameLT(tMid, d);
+
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const nombreBase = modo === "rs"
+          ? `redes_sociales_${sufijoFmt}`
+          : `${(d.titulo.trim().replace(/[^a-z0-9]/gi, '_').toLowerCase() || "lower_third")}_${sufijoFmt}`;
+        a.href = url;
+        a.download = `${nombreBase}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        estado.innerText = `¡Imagen PNG sin pérdida descargada como ${nombreBase}.png!`;
+      }, "image/png");
+    };
+
+    if (modo === "lt") {
+      actualizarCacheSVGCard(d, ejecutarDescarga);
+    } else {
+      ejecutarDescarga();
+    }
+  }
+
+  // --- GENERADOR DE SONIDOS SINTÉTICOS (WEB AUDIO API) ---
+  function generarPistaAudio(tipoSonido, d, modo, durTotalAsset, escucharEnAltavoces = false) {
+    if (tipoSonido === "ninguno") return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const actx = new AudioCtx();
+    if (actx.state === "suspended") actx.resume();
+    const dest = actx.createMediaStreamDestination();
+
+    const conectarSalida = (nodo) => {
+      nodo.connect(dest);
+      if (escucharEnAltavoces) {
+        nodo.connect(actx.destination);
+      }
+    };
+
+    const programarEvento = (tiempoInicio, esEntrada) => {
+      const t0 = actx.currentTime + tiempoInicio;
+      if (tipoSonido === "whoosh") {
+        const bufferSize = actx.sampleRate * 0.45;
+        const buffer = actx.createBuffer(1, bufferSize, actx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = actx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = actx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(esEntrada ? 250 : 750, t0);
+        filter.frequency.exponentialRampToValueAtTime(esEntrada ? 850 : 220, t0 + 0.4);
+        filter.Q.value = 1.8;
+
+        const gain = actx.createGain();
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.linearRampToValueAtTime(0.18, t0 + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.44);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        conectarSalida(gain);
+        noise.start(t0);
+        noise.stop(t0 + 0.45);
+      } else if (tipoSonido === "pop") {
+        const osc = actx.createOscillator();
+        const gain = actx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(esEntrada ? 320 : 520, t0);
+        osc.frequency.exponentialRampToValueAtTime(esEntrada ? 680 : 240, t0 + 0.12);
+        gain.gain.setValueAtTime(0.22, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+        osc.connect(gain);
+        conectarSalida(gain);
+        osc.start(t0);
+        osc.stop(t0 + 0.15);
+      } else if (tipoSonido === "cristal") {
+        const osc = actx.createOscillator();
+        const gain = actx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(esEntrada ? 880 : 660, t0);
+        osc.frequency.exponentialRampToValueAtTime(esEntrada ? 1320 : 440, t0 + 0.25);
+        gain.gain.setValueAtTime(0.15, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+        osc.connect(gain);
+        conectarSalida(gain);
+        osc.start(t0);
+        osc.stop(t0 + 0.3);
+      }
+    };
+
+    if (modo === "rs" && d.animRS === "secuencia-pildora" && d.tieneRedes) {
+      d.redes.forEach((_, idx) => {
+        const tInicioItem = PAD_SILENCIO + idx * d.durCicloUnItemRS;
+        const tSalidaItem = tInicioItem + d.durAnim + d.segQuieto;
+        programarEvento(tInicioItem, true);
+        programarEvento(tSalidaItem, false);
+      });
+    } else {
+      const tSalida = Math.max(PAD_SILENCIO + d.durAnim, durTotalAsset - PAD_SILENCIO - d.durAnim);
+      programarEvento(PAD_SILENCIO, true);
+      programarEvento(tSalida, false);
+    }
+
+    return { track: dest.stream.getAudioTracks()[0], ctx: actx };
+  }
+
+  function previsualizar(modo) {
+    if (animacionActiva) return;
+    ultimoModoVista = modo;
+    const d = obtenerParametros();
+
+    if (modo === "rs" && !d.tieneRedes) {
+      estado.innerText = "Marca al menos una red social o plataforma de podcast para previsualizar.";
+      return;
+    }
+    if (modo === "tk" && !d.ticker.texto) {
+      estado.innerText = "Escribe un texto para la cinta de noticias en el Panel 4.";
+      return;
+    }
+
+    const durTotalModo = modo === "tk" ? d.ticker.durTotal : (modo === "rs" ? d.durTotalRS : d.durTotal);
+    const nombreModo = modo === "rs" ? "Solo Redes Sociales" : (modo === "tk" ? "Cinta de Noticias" : "Lower Third");
+
+    const iniciarAnimacion = () => {
+      animacionActiva = true;
+      const tipoSonido = document.getElementById("selSonido").value;
+      const audioObj = generarPistaAudio(tipoSonido, d, modo, durTotalModo, true);
+
+      estado.innerText = `Previsualizando ${nombreModo} (${durTotalModo.toFixed(2)}s)...`;
+      const inicio = performance.now();
+
+      function loop(ahora) {
+        const t = (ahora - inicio) / 1000;
+        if (t <= durTotalModo) {
+          if (modo === "rs") dibujarFrameRS(t, d);
+          else if (modo === "tk") dibujarFrameTK(t, d);
+          else dibujarFrameLT(t, d);
+          requestAnimationFrame(loop);
+        } else {
+          if (audioObj && audioObj.ctx) audioObj.ctx.close();
+          animacionActiva = false;
+          dibujarEstatico(modo);
+          estado.innerText = "Vista previa finalizada.";
+        }
+      }
+      requestAnimationFrame(loop);
+    };
+
+    if (modo === "lt") {
+      actualizarCacheSVGCard(d, iniciarAnimacion);
+    } else if (modo === "tk") {
+      actualizarCacheSVGTicker(d, iniciarAnimacion);
+    } else {
+      iniciarAnimacion();
+    }
+  }
+
+  function exportarWebM(modo, onTerminado = null) {
+    if (animacionActiva) return;
+    ultimoModoVista = modo;
+    const d = obtenerParametros();
+
+    if (modo === "rs" && !d.tieneRedes) {
+      estado.innerText = "Marca al menos una red social o plataforma de podcast antes de exportar.";
+      if (onTerminado) onTerminado(false);
+      return;
+    }
+    if (modo === "tk" && !d.ticker.texto) {
+      estado.innerText = "Escribe un texto para la cinta de noticias en el Panel 4 antes de exportar.";
+      if (onTerminado) onTerminado(false);
+      return;
+    }
+
+    const durTotalModo = modo === "tk" ? d.ticker.durTotal : (modo === "rs" ? d.durTotalRS : d.durTotal);
+    const nombreModo = modo === "rs" ? "Solo Redes" : (modo === "tk" ? "Cinta de Noticias" : "Lower Third");
+
+    const iniciarGrabacion = () => {
+      animacionActiva = true;
+      const tipoSonido = document.getElementById("selSonido").value;
+      const bitrate = parseInt(document.getElementById("selBitrate").value, 10) || 20000000;
+      estado.innerText = `Grabando ${nombreModo} (${durTotalModo.toFixed(1)}s) a ${canvas.width}x${canvas.height}...`;
+
+      const stream = canvas.captureStream(FPS);
+      const audioObj = generarPistaAudio(tipoSonido, d, modo, durTotalModo, false);
+      if (audioObj && audioObj.track) {
+        stream.addTrack(audioObj.track);
+      }
+
+      const mime = MediaRecorder.isTypeSupported("video/webm; codecs=vp9,opus")
+        ? "video/webm; codecs=vp9,opus"
+        : (MediaRecorder.isTypeSupported("video/webm; codecs=vp9") ? "video/webm; codecs=vp9" : "video/webm");
+
+      const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        if (audioObj && audioObj.ctx) audioObj.ctx.close();
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const sufijoFmt = `${canvas.width}x${canvas.height}`;
+        let nombreBase = "";
+        if (modo === "rs") {
+          nombreBase = `redes_sociales_${d.animRS}_${sufijoFmt}`;
+        } else if (modo === "tk") {
+          nombreBase = `cinta_noticias_${d.ticker.dir}_${sufijoFmt}`;
+        } else {
+          nombreBase = `${(d.titulo.trim().replace(/[^a-z0-9]/gi, '_').toLowerCase() || "lower_third")}_${d.animLT}_${sufijoFmt}`;
+        }
+        a.href = url;
+        a.download = `${nombreBase}.webm`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        animacionActiva = false;
+        dibujarEstatico(modo);
+        estado.innerText = `¡Descargado como ${nombreBase}.webm!`;
+        if (onTerminado) onTerminado(true);
+      };
+
+      recorder.start();
+      const inicio = performance.now();
+
+      function loop(ahora) {
+        const t = (ahora - inicio) / 1000;
+        if (t <= durTotalModo) {
+          if (modo === "rs") dibujarFrameRS(t, d);
+          else if (modo === "tk") dibujarFrameTK(t, d);
+          else dibujarFrameLT(t, d);
+          requestAnimationFrame(loop);
+        } else {
+          if (modo === "rs") dibujarFrameRS(durTotalModo, d);
+          else if (modo === "tk") dibujarFrameTK(durTotalModo, d);
+          else dibujarFrameLT(durTotalModo, d);
+          recorder.stop();
+        }
+      }
+      requestAnimationFrame(loop);
+    };
+
+    if (modo === "lt") {
+      actualizarCacheSVGCard(d, iniciarGrabacion);
+    } else if (modo === "tk") {
+      actualizarCacheSVGTicker(d, iniciarGrabacion);
+    } else {
+      iniciarGrabacion();
+    }
+  }
+
+  function exportarLote() {
+    if (animacionActiva) return;
+    const d = obtenerParametros();
+
+    const paso3Ticker = () => {
+      if (!d.ticker.texto) {
+        estado.innerText = "¡Exportación en lote completada!";
+        return;
+      }
+      estado.innerText = "Iniciando grabación de Cinta de Noticias en 0.6s...";
+      setTimeout(() => {
+        exportarWebM("tk", (okTK) => {
+          if (okTK) {
+            estado.innerText = "¡Exportación en lote completada! Todos los .WEBM descargados.";
+          }
+        });
+      }, 600);
+    };
+
+    const paso2Redes = () => {
+      if (!d.tieneRedes) {
+        paso3Ticker();
+        return;
+      }
+      estado.innerText = "Lower Third listo. Iniciando grabación de Solo Redes en 0.6s...";
+      setTimeout(() => {
+        exportarWebM("rs", (okRS) => {
+          if (okRS) paso3Ticker();
+        });
+      }, 600);
+    };
+
+    exportarWebM("lt", (okLT) => {
+      if (okLT) paso2Redes();
+    });
+  }
+
+  // Inicializar
+  actualizarSelectPresets();
+  actualizarControlesAncho();
+  actualizarControlesTicker();
+  dibujarEstatico("lt");
+</script>
+</body>
+</html>
