@@ -10,7 +10,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v33 || DDV 2026 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v36 || DDV 2026 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -577,6 +577,63 @@
     flex: none;
   }
 
+
+  .cta-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+  .cta-header-fila {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cta-header-fila input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--accent);
+    flex: none;
+  }
+  .cta-header-fila label.cta-chk-lbl {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .cta-custom-fila {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .cta-custom-fila input[type="text"] {
+    flex: 1 1 160px;
+    min-width: 120px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+  }
+  .cta-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    object-fit: cover;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    flex: none;
+  }
+
   .agrupar-box {
     display: flex; align-items: center; gap: 10px;
     background: var(--surface-2); border: 1px solid var(--border-strong);
@@ -694,7 +751,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v33 || DDV 2026</span>
+      <span class="badge">v36 || DDV 2026</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -738,6 +795,7 @@
         <button type="button" id="tabAccionLT" class="dock-tab activa" style="--tab-c: var(--c-lt);" onclick="seleccionarPestanaAccion('lt')"><i></i>1. Lower Third</button>
         <button type="button" id="tabAccionRS" class="dock-tab" style="--tab-c: var(--c-rs);" onclick="seleccionarPestanaAccion('rs')"><i></i>2. Solo Redes</button>
         <button type="button" id="tabAccionTK" class="dock-tab" style="--tab-c: var(--c-tk);" onclick="seleccionarPestanaAccion('tk')"><i></i>3. Cinta</button>
+        <button type="button" id="tabAccionCTA" class="dock-tab" style="--tab-c: #f472b6;" onclick="seleccionarPestanaAccion('cta')"><i></i>4. CTA</button>
       </div>
       <div class="dock-controles">
         <button type="button" id="btnDockProbar" class="accion" onclick="previsualizar(pestanaAccionActiva)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span id="lblDockProbar">Probar LT</span></button>
@@ -1022,7 +1080,7 @@
           </div>
           <div class="campo">
             <label>Animación Solo Redes</label>
-            <select id="selAnimRS" onchange="previsualizar('rs')">
+            <select id="selAnimRS" onchange="previsualizar(ultimoModoVista === 'cta' ? 'cta' : 'rs')">
               <option value="cascada">1. Cascada Lateral</option>
               <option value="pildora">2. Despliegue Píldora</option>
               <option value="pop">3. Pop Elástico Escalonado</option>
@@ -1032,12 +1090,33 @@
           </div>
           <div class="campo">
             <label>Ubicación Solo Redes</label>
-            <select id="selPosRS" onchange="dibujarEstatico('rs')">
+            <select id="selPosRS" onchange="dibujarEstatico(ultimoModoVista === 'cta' ? 'cta' : 'rs')">
               <option value="abajo-izq">Abajo Izquierda</option>
               <option value="abajo-centro">Abajo Centro</option>
               <option value="abajo-der">Abajo Derecha</option>
               <option value="arriba-der">Arriba Derecha</option>
             </select>
+          </div>
+        </div>
+
+        <p class="sub">Asset 4 — Predefinidos (CTAs · Antes de Redes e Independiente)</p>
+        <div class="cta-box">
+          <div class="cta-header-fila">
+            <input type="checkbox" id="chkCTA" onchange="dibujarEstatico()">
+            <label class="cta-chk-lbl" for="chkCTA">Incluir CTA en Solo Redes (bucle previo)</label>
+            <select id="selPredefinidoCTA" onchange="cambiarPredefinidoCTA()" style="flex:1 1 180px; min-width:140px; padding:5px 8px; font-size:11.5px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text);">
+              <option value="suscribete" selected>Suscríbete (con campana)</option>
+              <option value="podcast">Escúchanos en nuestro podcast</option>
+              <option value="siguenos">Síguenos</option>
+              <option value="abierto">Modo abierto (texto + ícono/imagen)</option>
+            </select>
+          </div>
+          <div id="filaCTAAbierto" class="cta-custom-fila" style="display:none;">
+            <input type="text" id="txtCTACustom" placeholder="Texto del CTA personalizado..." oninput="dibujarEstatico()">
+            <button type="button" class="btn-mini btn-icono-custom" onclick="document.getElementById('inpIconoCTA').click()">🖼 Imagen</button>
+            <img id="imgMiniCTA" class="cta-thumb" alt="Ícono CTA" style="display:none">
+            <input type="file" id="inpIconoCTA" accept="image/*" style="display:none" onchange="cargarIconoCTA(event)">
+            <button type="button" class="btn-mini peligro btn-icono-custom" title="Quitar imagen del CTA" onclick="quitarIconoCTA()">✕</button>
           </div>
         </div>
       </div>
@@ -1158,6 +1237,7 @@
     const tabLT = document.getElementById("tabAccionLT");
     const tabRS = document.getElementById("tabAccionRS");
     const tabTK = document.getElementById("tabAccionTK");
+    const tabCTA = document.getElementById("tabAccionCTA");
     const lblProbar = document.getElementById("lblDockProbar");
     const btnWebM = document.getElementById("btnDockWebM");
     const lblWebM = document.getElementById("lblDockWebM");
@@ -1167,12 +1247,20 @@
     if (tabLT) tabLT.classList.toggle("activa", modo === "lt");
     if (tabRS) tabRS.classList.toggle("activa", modo === "rs");
     if (tabTK) tabTK.classList.toggle("activa", modo === "tk");
+    if (tabCTA) tabCTA.classList.toggle("activa", modo === "cta");
 
     if (btnWebM) {
       btnWebM.classList.remove("btn-exp-lt", "btn-exp-rs", "btn-exp-tk");
     }
 
-    if (modo === "rs") {
+    if (modo === "cta") {
+      if (dock) dock.style.setProperty("--c", "#f472b6");
+      if (lblProbar) lblProbar.innerText = "Probar CTA";
+      if (btnWebM) btnWebM.classList.add("btn-exp-rs");
+      if (lblWebM) lblWebM.innerText = "Video CTA (.WEBM)";
+      if (btnPNG) btnPNG.style.display = "";
+      if (btnSoloBarra) btnSoloBarra.classList.add("oculto");
+    } else if (modo === "rs") {
       if (dock) dock.style.setProperty("--c", "var(--c-rs)");
       if (lblProbar) lblProbar.innerText = "Probar Redes";
       if (btnWebM) btnWebM.classList.add("btn-exp-rs");
@@ -1367,6 +1455,100 @@
     }
 
     ctx.restore();
+  }
+
+
+  // --- ASSET 4: PREDEFINIDOS CTAs (PUNTO 10) ---
+  let imagenIconoCTA = null;
+  let imagenIconoCTADataURL = null;
+
+  function actualizarVisibilidadCTAAbierto() {
+    const sel = document.getElementById("selPredefinidoCTA");
+    const fila = document.getElementById("filaCTAAbierto");
+    if (!sel || !fila) return;
+    fila.style.display = sel.value === "abierto" ? "flex" : "none";
+  }
+
+  function cambiarPredefinidoCTA() {
+    actualizarVisibilidadCTAAbierto();
+    const modoDestino = (ultimoModoVista === "rs" || ultimoModoVista === "cta") ? ultimoModoVista : "cta";
+    dibujarEstatico(modoDestino);
+  }
+
+  function aplicarIconoCTADesdeDataURL(dataURL) {
+    if (!dataURL) {
+      quitarIconoCTA();
+      return;
+    }
+    imagenIconoCTADataURL = dataURL;
+    const img = new Image();
+    img.onload = () => {
+      imagenIconoCTA = img;
+      const thumb = document.getElementById("imgMiniCTA");
+      if (thumb) {
+        thumb.src = dataURL;
+        thumb.style.display = "inline-block";
+      }
+      cacheSVGRSPills = { key: "", items: [] };
+      dibujarEstatico(ultimoModoVista === "cta" ? "cta" : "rs");
+    };
+    img.src = dataURL;
+  }
+
+  function cargarIconoCTA(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      aplicarIconoCTADesdeDataURL(ev.target.result);
+      const chk = document.getElementById("chkCTA");
+      if (chk) chk.checked = true;
+      estado.innerText = `Imagen para CTA "${file.name}" cargada.`;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  function quitarIconoCTA() {
+    imagenIconoCTA = null;
+    imagenIconoCTADataURL = null;
+    const inp = document.getElementById("inpIconoCTA");
+    if (inp) inp.value = "";
+    const thumb = document.getElementById("imgMiniCTA");
+    if (thumb) {
+      thumb.src = "";
+      thumb.style.display = "none";
+    }
+    cacheSVGRSPills = { key: "", items: [] };
+    dibujarEstatico(ultimoModoVista === "cta" ? "cta" : "rs");
+  }
+
+  function obtenerCTAItem(iconSize, fontSize, padX, esc, tipografia, forzarActivo = false) {
+    const chk = document.getElementById("chkCTA");
+    if (!forzarActivo && (!chk || !chk.checked)) return null;
+    const modo = document.getElementById("selPredefinidoCTA").value;
+    let texto = "";
+    let tipoIcono = "cta_bell";
+
+    if (modo === "podcast") {
+      texto = "Escúchanos en nuestro podcast";
+      tipoIcono = "cta_podcast";
+    } else if (modo === "siguenos") {
+      texto = "Síguenos";
+      tipoIcono = "cta_follow";
+    } else if (modo === "abierto") {
+      texto = (document.getElementById("txtCTACustom").value || "").trim() || "CTA";
+      tipoIcono = "cta_custom";
+    } else {
+      texto = "Suscríbete";
+      tipoIcono = "cta_bell";
+    }
+
+    ctx.font = `700 ${fontSize}px ${tipografia.canvasStack}`;
+    const anchoIconos = iconSize;
+    const wTexto = Math.ceil(ctx.measureText(texto).width);
+    const ancho = padX * 2 + anchoIconos + Math.round(10 * esc) + wTexto;
+    return { iconos: [tipoIcono], texto, anchoIconos, ancho, esCTA: true, modoCTA: modo };
   }
 
   let imagenIconoCustom = null;
@@ -1566,6 +1748,44 @@
           <path d="M ${(size*0.28).toFixed(2)} ${(size*0.52).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.45).toFixed(2)} ${(size*0.72).toFixed(2)} ${(size*0.54).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
           <path d="M ${(size*0.32).toFixed(2)} ${(size*0.66).toFixed(2)} Q ${(size*0.50).toFixed(2)} ${(size*0.60).toFixed(2)} ${(size*0.68).toFixed(2)} ${(size*0.68).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
         </g>`;
+    } else if (tipo === "cta_bell") {
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#ef4444"/>
+          <path d="M ${(size*0.50).toFixed(2)} ${(size*0.22).toFixed(2)} C ${(size*0.35).toFixed(2)} ${(size*0.22).toFixed(2)} ${(size*0.28).toFixed(2)} ${(size*0.33).toFixed(2)} ${(size*0.28).toFixed(2)} ${(size*0.47).toFixed(2)} C ${(size*0.28).toFixed(2)} ${(size*0.59).toFixed(2)} ${(size*0.22).toFixed(2)} ${(size*0.64).toFixed(2)} ${(size*0.22).toFixed(2)} ${(size*0.64).toFixed(2)} L ${(size*0.78).toFixed(2)} ${(size*0.64).toFixed(2)} C ${(size*0.78).toFixed(2)} ${(size*0.64).toFixed(2)} ${(size*0.72).toFixed(2)} ${(size*0.59).toFixed(2)} ${(size*0.72).toFixed(2)} ${(size*0.47).toFixed(2)} C ${(size*0.72).toFixed(2)} ${(size*0.33).toFixed(2)} ${(size*0.65).toFixed(2)} ${(size*0.22).toFixed(2)} ${(size*0.50).toFixed(2)} ${(size*0.22).toFixed(2)} Z" fill="#ffffff"/>
+          <circle cx="${(size*0.50).toFixed(2)}" cy="${(size*0.75).toFixed(2)}" r="${(size*0.075).toFixed(2)}" fill="#fde047"/>
+          <circle cx="${(size*0.78).toFixed(2)}" cy="${(size*0.24).toFixed(2)}" r="${(size*0.11).toFixed(2)}" fill="#fde047" stroke="#ef4444" stroke-width="${sw}"/>
+        </g>`;
+    } else if (tipo === "cta_podcast") {
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#8b5cf6"/>
+          <rect x="${(size*0.38).toFixed(2)}" y="${(size*0.24).toFixed(2)}" width="${(size*0.24).toFixed(2)}" height="${(size*0.36).toFixed(2)}" rx="${(size*0.12).toFixed(2)}" fill="#ffffff"/>
+          <path d="M ${(size*0.27).toFixed(2)} ${(size*0.48).toFixed(2)} A ${(size*0.23).toFixed(2)} ${(size*0.23).toFixed(2)} 0 0 0 ${(size*0.73).toFixed(2)} ${(size*0.48).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+          <line x1="${(size*0.50).toFixed(2)}" y1="${(size*0.71).toFixed(2)}" x2="${(size*0.50).toFixed(2)}" y2="${(size*0.80).toFixed(2)}" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+        </g>`;
+    } else if (tipo === "cta_follow") {
+      const sw = Math.max(1.8, size * 0.085).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#0ea5e9"/>
+          <polyline points="${(size*0.26).toFixed(2)},${(size*0.52).toFixed(2)} ${(size*0.44).toFixed(2)},${(size*0.70).toFixed(2)} ${(size*0.76).toFixed(2)},${(size*0.34).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>`;
+    } else if (tipo === "cta_custom") {
+      if (imagenIconoCTADataURL) {
+        return `
+          <g transform="translate(${x}, ${y})">
+            <image href="${imagenIconoCTADataURL}" x="0" y="0" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>
+          </g>`;
+      }
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#f59e0b"/>
+          <polygon points="${(size*0.50).toFixed(2)},${(size*0.24).toFixed(2)} ${(size*0.58).toFixed(2)},${(size*0.42).toFixed(2)} ${(size*0.77).toFixed(2)},${(size*0.44).toFixed(2)} ${(size*0.63).toFixed(2)},${(size*0.57).toFixed(2)} ${(size*0.67).toFixed(2)},${(size*0.76).toFixed(2)} ${(size*0.50).toFixed(2)},${(size*0.66).toFixed(2)} ${(size*0.33).toFixed(2)},${(size*0.76).toFixed(2)} ${(size*0.37).toFixed(2)},${(size*0.57).toFixed(2)} ${(size*0.23).toFixed(2)},${(size*0.44).toFixed(2)} ${(size*0.42).toFixed(2)},${(size*0.42).toFixed(2)}" fill="#ffffff"/>
+        </g>`;
+
     } else if (tipo === "custom") {
       if (imagenIconoCustomDataURL) {
         return `
@@ -1713,6 +1933,29 @@
         ctx.quadraticCurveTo(s * cx, s * cy, s * x2, s * y2);
         ctx.stroke();
       });
+    } else if (tipo === "cta_bell") {
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(s * 0.5, s * 0.48, s * 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(s * 0.78, s * 0.24, s * 0.11, 0, Math.PI * 2); ctx.fill();
+    } else if (tipo === "cta_podcast") {
+      ctx.fillStyle = "#8b5cf6";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.roundRect(s * 0.38, s * 0.24, s * 0.24, s * 0.36, s * 0.12); ctx.fill();
+    } else if (tipo === "cta_follow") {
+      ctx.fillStyle = "#0ea5e9";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(2, Math.round(s * 0.085));
+      ctx.beginPath(); ctx.moveTo(s * 0.26, s * 0.52); ctx.lineTo(s * 0.44, s * 0.70); ctx.lineTo(s * 0.76, s * 0.34); ctx.stroke();
+    } else if (tipo === "cta_custom") {
+      if (imagenIconoCTA) ctx.drawImage(imagenIconoCTA, 0, 0, s, s);
+      else {
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      }
     } else if (tipo === "custom") {
       if (imagenIconoCustom) {
         ctx.drawImage(imagenIconoCustom, 0, 0, s, s);
@@ -1743,19 +1986,23 @@
       colFondo: d.colFondo, opacidad: d.opacidad, colAcento: d.colAcento, colTitulo: d.colTitulo,
       sombraBlur: d.sombraBlur, factorRes: d.factorRes,
       tieneIconoCustom: !!imagenIconoCustomDataURL,
-      iconoCustomLen: imagenIconoCustomDataURL ? imagenIconoCustomDataURL.length : 0
+      iconoCustomLen: imagenIconoCustomDataURL ? imagenIconoCustomDataURL.length : 0,
+      tieneIconoCTA: !!imagenIconoCTADataURL,
+      iconoCTALen: imagenIconoCTADataURL ? imagenIconoCTADataURL.length : 0
     });
   }
 
   function actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d, callbackListo = null) {
     const key = construirClaveSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d);
-    if (cacheSVGRSPills.key === key && cacheSVGRSPills.items.length === items.length) {
+    if (cacheSVGRSPills.key === key && cacheSVGRSPills.items.length === items.length && cacheSVGRSPills.items.every(Boolean)) {
       if (callbackListo) callbackListo();
       return;
     }
 
+    // Limpiar caché previa al cambiar parámetros para evitar mostrar una píldora desactualizada mientras carga el SVG
+    cacheSVGRSPills = { key, items: [] };
+
     if (!items.length) {
-      cacheSVGRSPills = { key, items: [] };
       if (callbackListo) callbackListo();
       return;
     }
@@ -1843,9 +2090,8 @@
         pendientes -= 1;
         if (pendientes === 0) {
           cacheSVGRSPills = { key, items: renderedItems };
-          if (!animacionActiva && ultimoModoVista === "rs") {
-            const tMid = PAD_SILENCIO + d.durAnim + 0.1;
-            dibujarFrameRS(tMid, d);
+          if (!animacionActiva && (ultimoModoVista === "rs" || ultimoModoVista === "cta")) {
+            dibujarEstatico(ultimoModoVista);
           }
           if (callbackListo) callbackListo();
         }
@@ -2128,6 +2374,10 @@
       iconoCustomDataURL: imagenIconoCustomDataURL || null,
       animRS: document.getElementById("selAnimRS").value,
       posRS: document.getElementById("selPosRS").value,
+      chkCTA: document.getElementById("chkCTA").checked,
+      predefinidoCTA: document.getElementById("selPredefinidoCTA").value,
+      txtCTACustom: document.getElementById("txtCTACustom").value,
+      iconoCTADataURL: imagenIconoCTADataURL || null,
       etiquetaTicker: document.getElementById("inpEtiquetaTicker").value,
       textoTicker: document.getElementById("inpTextoTicker").value,
       dirTicker: document.getElementById("selDirTicker").value,
@@ -2202,6 +2452,15 @@
     }
     document.getElementById("selAnimRS").value = p.animRS || "cascada";
     document.getElementById("selPosRS").value = p.posRS || "abajo-izq";
+    document.getElementById("chkCTA").checked = !!p.chkCTA;
+    document.getElementById("selPredefinidoCTA").value = p.predefinidoCTA || "suscribete";
+    document.getElementById("txtCTACustom").value = p.txtCTACustom ?? "";
+    if (p.iconoCTADataURL) {
+      aplicarIconoCTADesdeDataURL(p.iconoCTADataURL);
+    } else {
+      quitarIconoCTA();
+    }
+    actualizarVisibilidadCTAAbierto();
 
     document.getElementById("inpEtiquetaTicker").value = p.etiquetaTicker ?? "ÚLTIMO MINUTO";
     document.getElementById("inpTextoTicker").value = p.textoTicker ?? "";
@@ -2439,9 +2698,12 @@
     const redes = obtenerRedesActivas();
     const tieneRedes = redes.length > 0;
     const durCicloUnItemRS = (durAnim * 2) + segQuieto;
-    const durTotalRS = (animRS === "secuencia-pildora" && tieneRedes)
-      ? (PAD_SILENCIO * 2) + (redes.length * durCicloUnItemRS)
-      : durTotal;
+    const tieneCTA = !!(document.getElementById("chkCTA") && document.getElementById("chkCTA").checked);
+    const durTotalCTA = (PAD_SILENCIO * 2) + durCicloUnItemRS;
+    const durBloqueRedes = !tieneRedes
+      ? 0
+      : (animRS === "secuencia-pildora" ? (redes.length * durCicloUnItemRS) : durCicloUnItemRS);
+    const durTotalRS = (PAD_SILENCIO * 2) + (tieneCTA ? durCicloUnItemRS : 0) + durBloqueRedes;
 
     const colFondo = document.getElementById("colFondo").value;
     const opacidad = parseInt(document.getElementById("rngOpacidad").value, 10) / 100;
@@ -2646,12 +2908,12 @@
     return {
       esVertical, factorRes, tipografia, animLT, animRS, posRS, agruparPorNombre,
       sobre, titulo, sub,
-      segQuieto, durAnim, durTotal, durTotalRS, durCicloUnItemRS,
+      segQuieto, durAnim, durTotal, durTotalRS, durTotalCTA, durCicloUnItemRS, tieneCTA, tieneRedesSolo: tieneRedes,
       colFondo, opacidad, colAcento, colSobre, colTitulo, colSub,
       radioBorde, sombraBlur, anchoBordeAcento,
       redes, filasRedes, gapRedX, gapRedY, gapIcono, altoFilaRed, yInicioRedes,
       escalaRedes,
-      iconSizeLT, fontRedLT, fontSizeRedLT, tieneRedes,
+      iconSizeLT, fontRedLT, fontSizeRedLT, tieneRedes: (tieneRedes || tieneCTA),
       szSobre, szTitulo, szSub,
       fontSobre, fontTitulo, fontSub, ySobre, yTitulo, ySub,
       anchoBarra, altoBarra, posY, posXFinal,
@@ -2793,91 +3055,46 @@
     ctx.restore();
   }
 
-  // --- RENDER ASSET 2: SOLO REDES SOCIALES Y PODCAST ---
-  function dibujarFrameRS(t, d) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    dibujarFondoPruebaVistaPrevia();
-    const durMax = d.durTotalRS;
-    if (!d.tieneRedes || t < PAD_SILENCIO || t > durMax - PAD_SILENCIO) return;
 
-    const esc = d.escalaRedes;
-    const iconSize = d.iconSizeLT;
-    const fontSize = d.fontSizeRedLT;
-    const padX = Math.round(16 * esc);
-    const padY = Math.round(11 * esc);
-    const altoPildora = iconSize + padY * 2;
-    const gap = Math.round(14 * esc);
+  function construirItemsSoloRedes(d, iconSize, fontSize, padX, esc, modoRender = "rs") {
+    ctx.font = `700 ${fontSize}px ${d.tipografia.canvasStack}`;
     const gapIcono = Math.max(3, Math.round(4 * d.factorRes));
-
-    ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
-
-    const items = d.redes.map(r => {
+    if (modoRender === "cta") {
+      const ctaSolo = obtenerCTAItem(iconSize, fontSize, padX, esc, d.tipografia, true);
+      return ctaSolo ? [ctaSolo] : [];
+    }
+    const items = [];
+    const ctaItem = obtenerCTAItem(iconSize, fontSize, padX, esc, d.tipografia, false);
+    if (ctaItem) items.push(ctaItem);
+    d.redes.forEach(r => {
       const anchoIconos = r.iconos.length * iconSize + Math.max(0, r.iconos.length - 1) * gapIcono;
       const wTexto = Math.ceil(ctx.measureText(r.texto).width);
-      return { ...r, anchoIconos, ancho: padX * 2 + anchoIconos + Math.round(10 * esc) + wTexto };
+      items.push({ ...r, anchoIconos, ancho: padX * 2 + anchoIconos + Math.round(10 * esc) + wTexto });
     });
+    return items;
+  }
 
-    const margenX = Math.round((d.esVertical ? 40 : 80) * d.factorRes);
-    const margenY = Math.round(parseInt(document.getElementById("rngMargenInf").value, 10) * d.factorRes);
+  // --- HELPER: RENDERIZA UN GRUPO DE PÍLDORAS EN SU PROPIO BUCLE DE TIEMPO ---
+  function dibujarGrupoPildorasEnCiclo(grupoItems, indicesCache, tLocal, durCiclo, d, iconSize, fontSize, padX, padY, altoPildora, gap, gapIcono, esc, margenX, margenY) {
+    if (!grupoItems.length || tLocal < 0 || tLocal > durCiclo) return;
 
-    // --- MODO 5: SECUENCIA UNO A UNO (DESPLIEGUE PÍLDORA) ---
-    if (d.animRS === "secuencia-pildora") {
-      const tEfectivo = t - PAD_SILENCIO;
-      const durCiclo = d.durCicloUnItemRS;
-      const idxActivo = Math.min(items.length - 1, Math.floor(tEfectivo / durCiclo));
-      const tLocal = tEfectivo - (idxActivo * durCiclo);
-      if (tLocal < 0 || tLocal > durCiclo) return;
-
-      let offY = 0, alpha = 1;
-      if (tLocal < d.durAnim) {
-        const p = Math.max(0, Math.min(1, tLocal / d.durAnim));
-        const e = easeOutCubic(p);
-        offY = Math.round(40 * d.factorRes * (1 - e));
-        alpha = e;
-      } else if (tLocal > d.durAnim + d.segQuieto) {
-        const p = Math.max(0, Math.min(1, (tLocal - d.durAnim - d.segQuieto) / d.durAnim));
-        const e = easeInCubic(p);
-        offY = Math.round(40 * d.factorRes * e);
-        alpha = 1 - e;
-      }
-
-      const it = items[idxActivo];
-      let baseX = margenX;
-      let baseY = Math.round(canvas.height - altoPildora - margenY);
-
-      if (d.posRS === "abajo-centro") {
-        baseX = Math.round((canvas.width - it.ancho) / 2);
-      } else if (d.posRS === "abajo-der") {
-        baseX = Math.round(canvas.width - it.ancho - margenX);
-      } else if (d.posRS === "arriba-der") {
-        baseX = Math.round(canvas.width - it.ancho - margenX);
-        baseY = Math.round((d.esVertical ? 110 : 70) * d.factorRes);
-      }
-
-      actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d);
-      dibujarPildoraRS(it, baseX, baseY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, 1, idxActivo);
-      return;
-    }
-
-    // --- MODOS 1 a 4: TODAS LAS PÍLDORAS EN PANTALLA ---
-    const tEfectivo = t - PAD_SILENCIO;
     let fase = "quieto", p = 1;
-    if (tEfectivo < d.durAnim) {
+    if (tLocal < d.durAnim) {
       fase = "entrada";
-      p = Math.max(0, Math.min(1, tEfectivo / d.durAnim));
-    } else if (tEfectivo > d.durAnim + d.segQuieto) {
+      p = Math.max(0, Math.min(1, tLocal / d.durAnim));
+    } else if (tLocal > d.durAnim + d.segQuieto) {
       fase = "salida";
-      p = Math.max(0, Math.min(1, (tEfectivo - d.durAnim - d.segQuieto) / d.durAnim));
+      p = Math.max(0, Math.min(1, (tLocal - d.durAnim - d.segQuieto) / d.durAnim));
     }
 
-    const apilarVertical = d.esVertical && items.length > 2;
+    const apilarVertical = d.esVertical && grupoItems.length > 2;
     let totalW = 0, totalH = 0;
 
     if (apilarVertical) {
-      totalW = Math.max(...items.map(it => it.ancho));
-      totalH = items.length * altoPildora + (items.length - 1) * gap;
+      totalW = Math.max(...grupoItems.map(it => it.ancho));
+      totalH = grupoItems.length * altoPildora + (grupoItems.length - 1) * gap;
     } else {
-      totalW = items.reduce((acc, it) => acc + it.ancho, 0) + (items.length - 1) * gap;
+      totalW = grupoItems.reduce((acc, it) => acc + it.ancho, 0) + (grupoItems.length - 1) * gap;
       totalH = altoPildora;
     }
 
@@ -2892,20 +3109,24 @@
       baseY = Math.round((d.esVertical ? 110 : 70) * d.factorRes);
     }
 
-    actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d);
     let curX = baseX, curY = baseY;
 
-    items.forEach((it, idx) => {
+    grupoItems.forEach((it, idx) => {
       const delay = idx * 0.08;
       let pLocal = p;
-      if (fase === "entrada") pLocal = Math.max(0, Math.min(1, (p - delay) / (1 - delay * (items.length - 1) * 0.5 || 1)));
-      if (fase === "salida") pLocal = Math.max(0, Math.min(1, (p - delay) / (1 - delay * (items.length - 1) * 0.5 || 1)));
+      if (fase === "entrada") pLocal = Math.max(0, Math.min(1, (p - delay) / (1 - delay * (grupoItems.length - 1) * 0.5 || 1)));
+      if (fase === "salida") pLocal = Math.max(0, Math.min(1, (p - delay) / (1 - delay * (grupoItems.length - 1) * 0.5 || 1)));
 
       let offX = 0, offY = 0, alpha = 1, scale = 1;
 
-      if (d.animRS === "cascada") {
-        if (fase === "entrada") { const e = easeOutCubic(pLocal); offX = Math.round(80 * d.factorRes * (1 - e)); alpha = e; }
-        else if (fase === "salida") { const e = easeInCubic(pLocal); offX = -Math.round(80 * d.factorRes * e); alpha = 1 - e; }
+      if (d.animRS === "cascada" || d.animRS === "secuencia-pildora") {
+        if (d.animRS === "secuencia-pildora") {
+          if (fase === "entrada") { const e = easeOutCubic(p); offY = Math.round(40 * d.factorRes * (1 - e)); alpha = e; }
+          else if (fase === "salida") { const e = easeInCubic(p); offY = Math.round(40 * d.factorRes * e); alpha = 1 - e; }
+        } else {
+          if (fase === "entrada") { const e = easeOutCubic(pLocal); offX = Math.round(80 * d.factorRes * (1 - e)); alpha = e; }
+          else if (fase === "salida") { const e = easeInCubic(pLocal); offX = -Math.round(80 * d.factorRes * e); alpha = 1 - e; }
+        }
       } else if (d.animRS === "pildora") {
         if (fase === "entrada") { const e = easeOutCubic(pLocal); offY = Math.round(40 * d.factorRes * (1 - e)); alpha = e; }
         else if (fase === "salida") { const e = easeInCubic(pLocal); offY = Math.round(40 * d.factorRes * e); alpha = 1 - e; }
@@ -2917,11 +3138,79 @@
         else if (fase === "salida") alpha = 1 - easeInCubic(pLocal);
       }
 
-      dibujarPildoraRS(it, curX + offX, curY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, scale, idx);
+      dibujarPildoraRS(it, curX + offX, curY + offY, altoPildora, padX, padY, iconSize, fontSize, gapIcono, esc, d, alpha, scale, indicesCache[idx]);
 
       if (apilarVertical) curY += altoPildora + gap;
       else curX += it.ancho + gap;
     });
+  }
+
+  // --- RENDER ASSET 2 & 4: SOLO REDES SOCIALES (CON BUCLE PREVIO SEPARADO DE CTA) Y CTA INDEPENDIENTE ---
+  function dibujarFrameRS(t, d, modoRender = "rs") {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    dibujarFondoPruebaVistaPrevia();
+    const durMax = modoRender === "cta" ? d.durTotalCTA : d.durTotalRS;
+    const habilitado = modoRender === "cta" ? true : d.tieneRedes;
+    if (!habilitado || t < PAD_SILENCIO || t > durMax - PAD_SILENCIO) {
+      dibujarGuiasZonaSegura();
+      return;
+    }
+
+    const esc = d.escalaRedes;
+    const iconSize = d.iconSizeLT;
+    const fontSize = d.fontSizeRedLT;
+    const padX = Math.round(16 * esc);
+    const padY = Math.round(11 * esc);
+    const altoPildora = iconSize + padY * 2;
+    const gap = Math.round(14 * esc);
+    const gapIcono = Math.max(3, Math.round(4 * d.factorRes));
+
+    const items = construirItemsSoloRedes(d, iconSize, fontSize, padX, esc, modoRender);
+    if (!items.length) {
+      dibujarGuiasZonaSegura();
+      return;
+    }
+
+    actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d);
+
+    const margenX = Math.round((d.esVertical ? 40 : 80) * d.factorRes);
+    const margenY = Math.round(parseInt(document.getElementById("rngMargenInf").value, 10) * d.factorRes);
+    const tEfectivo = t - PAD_SILENCIO;
+    const durCiclo = d.durCicloUnItemRS;
+
+    // Caso 1: Asset 4 independiente (modoRender === "cta") -> Bucle propio solo para el CTA
+    if (modoRender === "cta") {
+      dibujarGrupoPildorasEnCiclo([items[0]], [0], tEfectivo, durCiclo, d, iconSize, fontSize, padX, padY, altoPildora, gap, gapIcono, esc, margenX, margenY);
+      dibujarGuiasZonaSegura();
+      return;
+    }
+
+    // Caso 2: Asset 2 (Solo Redes) con CTA activo -> Bucle 1 = CTA (antes), Bucle 2 = Redes Sociales (después)
+    const tieneCTAEnRS = items[0] && items[0].esCTA;
+    const offsetInicioRedes = tieneCTAEnRS ? durCiclo : 0;
+
+    if (tieneCTAEnRS && tEfectivo < durCiclo) {
+      dibujarGrupoPildorasEnCiclo([items[0]], [0], tEfectivo, durCiclo, d, iconSize, fontSize, padX, padY, altoPildora, gap, gapIcono, esc, margenX, margenY);
+      dibujarGuiasZonaSegura();
+      return;
+    }
+
+    const redesItems = tieneCTAEnRS ? items.slice(1) : items;
+    const redesIndices = tieneCTAEnRS ? items.slice(1).map((_, i) => i + 1) : items.map((_, i) => i);
+    const tRedes = tEfectivo - offsetInicioRedes;
+
+    if (!redesItems.length || tRedes < 0) {
+      dibujarGuiasZonaSegura();
+      return;
+    }
+
+    if (d.animRS === "secuencia-pildora") {
+      const idxActivo = Math.min(redesItems.length - 1, Math.floor(tRedes / durCiclo));
+      const tLocal = tRedes - (idxActivo * durCiclo);
+      dibujarGrupoPildorasEnCiclo([redesItems[idxActivo]], [redesIndices[idxActivo]], tLocal, durCiclo, d, iconSize, fontSize, padX, padY, altoPildora, gap, gapIcono, esc, margenX, margenY);
+    } else {
+      dibujarGrupoPildorasEnCiclo(redesItems, redesIndices, tRedes, durCiclo, d, iconSize, fontSize, padX, padY, altoPildora, gap, gapIcono, esc, margenX, margenY);
+    }
     dibujarGuiasZonaSegura();
   }
 
@@ -3017,9 +3306,12 @@
     if (modo) { ultimoModoVista = modo; pestanaAccionActiva = modo; sincronizarUIDockAccion(modo); }
     if (animacionActiva) return;
     const d = obtenerParametros();
-    if (ultimoModoVista === "rs") {
+    if (ultimoModoVista === "cta") {
       const tMid = PAD_SILENCIO + d.durAnim + 0.1;
-      dibujarFrameRS(tMid, d);
+      dibujarFrameRS(tMid, d, "cta");
+    } else if (ultimoModoVista === "rs") {
+      const tMid = PAD_SILENCIO + (d.tieneCTA && d.tieneRedesSolo ? d.durCicloUnItemRS : 0) + d.durAnim + 0.1;
+      dibujarFrameRS(tMid, d, "rs");
     } else if (ultimoModoVista === "tk") {
       actualizarCacheSVGTicker(d, () => {
         const tMid = PAD_SILENCIO + d.durAnim + (d.ticker.durDesplazamiento * 0.35);
@@ -3061,16 +3353,21 @@
         return;
       }
 
-      const tMid = PAD_SILENCIO + d.durAnim + 0.1;
-      if (modo === "rs") dibujarFrameRS(tMid, d);
+      const tMid = modo === "cta"
+        ? (PAD_SILENCIO + d.durAnim + 0.1)
+        : (modo === "rs" ? (PAD_SILENCIO + (d.tieneCTA && d.tieneRedesSolo ? d.durCicloUnItemRS : 0) + d.durAnim + 0.1) : (PAD_SILENCIO + d.durAnim + 0.1));
+      if (modo === "cta") dibujarFrameRS(tMid, d, "cta");
+      else if (modo === "rs") dibujarFrameRS(tMid, d, "rs");
       else dibujarFrameLT(tMid, d);
 
       canvas.toBlob(blob => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        const nombreBase = modo === "rs"
-          ? `redes_sociales_${sufijoFmt}`
-          : `${(d.titulo.trim().replace(/[^a-z0-9]/gi, '_').toLowerCase() || "lower_third")}_${sufijoFmt}`;
+        const nombreBase = modo === "cta"
+          ? `cta_predefinido_${sufijoFmt}`
+          : (modo === "rs"
+            ? `redes_sociales_${sufijoFmt}`
+            : `${(d.titulo.trim().replace(/[^a-z0-9]/gi, '_').toLowerCase() || "lower_third")}_${sufijoFmt}`);
         a.href = url;
         a.download = `${nombreBase}.png`;
         a.click();
@@ -3157,13 +3454,26 @@
       }
     };
 
-    if (modo === "rs" && d.animRS === "secuencia-pildora" && d.tieneRedes) {
-      d.redes.forEach((_, idx) => {
-        const tInicioItem = PAD_SILENCIO + idx * d.durCicloUnItemRS;
-        const tSalidaItem = tInicioItem + d.durAnim + d.segQuieto;
-        programarEvento(tInicioItem, true);
-        programarEvento(tSalidaItem, false);
-      });
+    if (modo === "rs" && d.tieneRedes) {
+      let cursorAudio = PAD_SILENCIO;
+      if (d.tieneCTA) {
+        programarEvento(cursorAudio, true);
+        programarEvento(cursorAudio + d.durAnim + d.segQuieto, false);
+        cursorAudio += d.durCicloUnItemRS;
+      }
+      if (d.tieneRedesSolo) {
+        if (d.animRS === "secuencia-pildora") {
+          d.redes.forEach((_, idx) => {
+            const tInicioItem = cursorAudio + idx * d.durCicloUnItemRS;
+            const tSalidaItem = tInicioItem + d.durAnim + d.segQuieto;
+            programarEvento(tInicioItem, true);
+            programarEvento(tSalidaItem, false);
+          });
+        } else {
+          programarEvento(cursorAudio, true);
+          programarEvento(cursorAudio + d.durAnim + d.segQuieto, false);
+        }
+      }
     } else {
       const tSalida = Math.max(PAD_SILENCIO + d.durAnim, durTotalAsset - PAD_SILENCIO - d.durAnim);
       programarEvento(PAD_SILENCIO, true);
@@ -3187,8 +3497,8 @@
       return;
     }
 
-    const durTotalModo = modo === "tk" ? d.ticker.durTotal : (modo === "rs" ? d.durTotalRS : d.durTotal);
-    const nombreModo = modo === "rs" ? "Solo Redes Sociales" : (modo === "tk" ? "Cinta de Noticias" : "Lower Third");
+    const durTotalModo = modo === "tk" ? d.ticker.durTotal : (modo === "cta" ? d.durTotalCTA : (modo === "rs" ? d.durTotalRS : d.durTotal));
+    const nombreModo = modo === "cta" ? "CTA Predefinido" : (modo === "rs" ? "Solo Redes Sociales" : (modo === "tk" ? "Cinta de Noticias" : "Lower Third"));
 
     const iniciarAnimacion = () => {
       animacionActiva = true;
@@ -3201,7 +3511,8 @@
       function loop(ahora) {
         const t = (ahora - inicio) / 1000;
         if (t <= durTotalModo) {
-          if (modo === "rs") dibujarFrameRS(t, d);
+          if (modo === "cta") dibujarFrameRS(t, d, "cta");
+          else if (modo === "rs") dibujarFrameRS(t, d, "rs");
           else if (modo === "tk") dibujarFrameTK(t, d);
           else dibujarFrameLT(t, d);
           requestAnimationFrame(loop);
@@ -3219,7 +3530,7 @@
       actualizarCacheSVGCard(d, iniciarAnimacion);
     } else if (modo === "tk") {
       actualizarCacheSVGTicker(d, iniciarAnimacion);
-    } else if (modo === "rs") {
+    } else if (modo === "rs" || modo === "cta") {
       const esc = d.escalaRedes;
       const iconSize = d.iconSizeLT;
       const fontSize = d.fontSizeRedLT;
@@ -3227,12 +3538,7 @@
       const padY = Math.round(11 * esc);
       const altoPildora = iconSize + padY * 2;
       const gapIcono = Math.max(3, Math.round(4 * d.factorRes));
-      ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
-      const items = d.redes.map(r => {
-        const anchoIconos = r.iconos.length * iconSize + Math.max(0, r.iconos.length - 1) * gapIcono;
-        const wTexto = Math.ceil(ctx.measureText(r.texto).width);
-        return { ...r, anchoIconos, ancho: padX * 2 + anchoIconos + Math.round(10 * esc) + wTexto };
-      });
+      const items = construirItemsSoloRedes(d, iconSize, fontSize, padX, esc, modo);
       actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d, iniciarAnimacion);
     } else {
       iniciarAnimacion();
@@ -3255,8 +3561,8 @@
       return;
     }
 
-    const durTotalModo = modo === "tk" ? d.ticker.durTotal : (modo === "rs" ? d.durTotalRS : d.durTotal);
-    const nombreModo = modo === "rs" ? "Solo Redes" : (modo === "tk" ? "Cinta de Noticias" : "Lower Third");
+    const durTotalModo = modo === "tk" ? d.ticker.durTotal : (modo === "cta" ? d.durTotalCTA : (modo === "rs" ? d.durTotalRS : d.durTotal));
+    const nombreModo = modo === "cta" ? "CTA Predefinido" : (modo === "rs" ? "Solo Redes" : (modo === "tk" ? "Cinta de Noticias" : "Lower Third"));
 
     const iniciarGrabacion = () => {
       animacionActiva = true;
@@ -3287,7 +3593,9 @@
         const a = document.createElement("a");
         const sufijoFmt = `${canvas.width}x${canvas.height}`;
         let nombreBase = "";
-        if (modo === "rs") {
+        if (modo === "cta") {
+          nombreBase = `cta_${document.getElementById("selPredefinidoCTA").value}_${d.animRS}_${sufijoFmt}`;
+        } else if (modo === "rs") {
           nombreBase = `redes_sociales_${d.animRS}_${sufijoFmt}`;
         } else if (modo === "tk") {
           nombreBase = `cinta_noticias_${d.ticker.dir}_${sufijoFmt}`;
@@ -3310,12 +3618,14 @@
       function loop(ahora) {
         const t = (ahora - inicio) / 1000;
         if (t <= durTotalModo) {
-          if (modo === "rs") dibujarFrameRS(t, d);
+          if (modo === "cta") dibujarFrameRS(t, d, "cta");
+          else if (modo === "rs") dibujarFrameRS(t, d, "rs");
           else if (modo === "tk") dibujarFrameTK(t, d);
           else dibujarFrameLT(t, d);
           requestAnimationFrame(loop);
         } else {
-          if (modo === "rs") dibujarFrameRS(durTotalModo, d);
+          if (modo === "cta") dibujarFrameRS(durTotalModo, d, "cta");
+          else if (modo === "rs") dibujarFrameRS(durTotalModo, d, "rs");
           else if (modo === "tk") dibujarFrameTK(durTotalModo, d);
           else dibujarFrameLT(durTotalModo, d);
           recorder.stop();
@@ -3328,7 +3638,7 @@
       actualizarCacheSVGCard(d, iniciarGrabacion);
     } else if (modo === "tk") {
       actualizarCacheSVGTicker(d, iniciarGrabacion);
-    } else if (modo === "rs") {
+    } else if (modo === "rs" || modo === "cta") {
       const esc = d.escalaRedes;
       const iconSize = d.iconSizeLT;
       const fontSize = d.fontSizeRedLT;
@@ -3336,12 +3646,7 @@
       const padY = Math.round(11 * esc);
       const altoPildora = iconSize + padY * 2;
       const gapIcono = Math.max(3, Math.round(4 * d.factorRes));
-      ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
-      const items = d.redes.map(r => {
-        const anchoIconos = r.iconos.length * iconSize + Math.max(0, r.iconos.length - 1) * gapIcono;
-        const wTexto = Math.ceil(ctx.measureText(r.texto).width);
-        return { ...r, anchoIconos, ancho: padX * 2 + anchoIconos + Math.round(10 * esc) + wTexto };
-      });
+      const items = construirItemsSoloRedes(d, iconSize, fontSize, padX, esc, modo);
       actualizarCacheSVGRS(items, iconSize, fontSize, padX, padY, altoPildora, gapIcono, esc, d, iniciarGrabacion);
     } else {
       iniciarGrabacion();
@@ -3388,6 +3693,7 @@
   // Inicializar
   actualizarControlesAncho();
   actualizarControlesTicker();
+  actualizarVisibilidadCTAAbierto();
   dibujarEstatico("lt");
 </script>
 </body>
