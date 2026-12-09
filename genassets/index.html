@@ -10,7 +10,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v44 || DDV 2026 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v46 || DDV 2026 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -751,7 +751,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v44 || DDV 2026</span>
+      <span class="badge">v46 || DDV 2026</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -1144,7 +1144,15 @@
             </div>
           </div>
           <div class="campo full">
-            <label>Texto de la Cinta de Noticias (**negrita**, __subrayado__, //cursiva//)</label>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <label style="margin:0;">Texto de la Cinta de Noticias (**negrita**, __subrayado__, //cursiva// · Emojis ✅)</label>
+              <div style="display:inline-flex; align-items:center; gap:6px;">
+                <button type="button" class="btn-mini" style="padding:3px 8px; font-size:11px;" onclick="document.getElementById('inpIconoTicker').click()">🖼 Mini img</button>
+                <img id="imgMiniTicker" style="display:none; width:20px; height:20px; border-radius:4px; object-fit:cover; border:1px solid var(--border-strong);">
+                <button type="button" class="btn-mini peligro" style="padding:3px 7px; font-size:11px;" title="Quitar mini imagen de la cinta" onclick="quitarIconoTicker()">✕</button>
+                <input type="file" id="inpIconoTicker" accept="image/*" style="display:none" onchange="cargarIconoTicker(event)">
+              </div>
+            </div>
             <input type="text" id="inpTextoTicker" value="BIENVENIDOS A **AL FIN TENEMOS PODCAST** • SUSCRÍBETE EN __YOUTUBE__ Y //SPOTIFY// • DÉJANOS TUS COMENTARIOS EN EL CHAT EN VIVO • NUEVO EPISODIO TODAS LAS SEMANAS" oninput="dibujarEstatico('tk')">
           </div>
           <div class="campo">
@@ -1632,6 +1640,55 @@
     dibujarEstatico(ultimoModoVista);
   }
 
+  let imagenIconoTicker = null;
+  let imagenIconoTickerDataURL = null;
+
+  function aplicarIconoTickerDesdeDataURL(dataURL) {
+    if (!dataURL) {
+      quitarIconoTicker();
+      return;
+    }
+    imagenIconoTickerDataURL = dataURL;
+    const img = new Image();
+    img.onload = () => {
+      imagenIconoTicker = img;
+      const thumb = document.getElementById("imgMiniTicker");
+      if (thumb) {
+        thumb.src = dataURL;
+        thumb.style.display = "inline-block";
+      }
+      cacheSVGTickerStrip = { key: "", canvas: null, w: 0, h: 0 };
+      dibujarEstatico("tk");
+    };
+    img.src = dataURL;
+  }
+
+  function cargarIconoTicker(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      aplicarIconoTickerDesdeDataURL(ev.target.result);
+      estado.innerText = `Mini imagen "${file.name}" cargada para la cinta de noticias.`;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  function quitarIconoTicker() {
+    imagenIconoTicker = null;
+    imagenIconoTickerDataURL = null;
+    const inp = document.getElementById("inpIconoTicker");
+    if (inp) inp.value = "";
+    const thumb = document.getElementById("imgMiniTicker");
+    if (thumb) {
+      thumb.src = "";
+      thumb.style.display = "none";
+    }
+    cacheSVGTickerStrip = { key: "", canvas: null, w: 0, h: 0 };
+    dibujarEstatico("tk");
+  }
+
   let imagenLogoOriginal = null;
   let imagenLogoDataURL = null;
   let cacheSVGCard = { key: "", canvas: null, pad: 0, w: 0, h: 0 };
@@ -1725,6 +1782,13 @@
       let m = null;
       let flags = null;
 
+      if (raw.startsWith("[img]", i)) {
+        flushPlain();
+        tokens.push({ texto: "", bold: false, underline: false, italic: false, isImg: true });
+        i += 5;
+        continue;
+      }
+
       if ((m = matchPair(i, "**", "**"))) {
         flags = { bold: true, underline: false, italic: false };
       } else if ((m = matchPair(i, "__", "__"))) {
@@ -1773,19 +1837,30 @@
     return String(texto || "").replace(/ /g, "\u00A0");
   }
 
-  function anchoConEspacios(texto, szPx, fontStack, weight, italic = false) {
+  function anchoConEspacios(texto, szPx, fontStack, weight, italic = false, isImg = false) {
+    if (isImg) {
+      return imagenIconoTicker ? Math.round(szPx * 1.15) + Math.round(szPx * 0.25) : 0;
+    }
     const strRender = prepararTextoParaRender(texto);
     if (!strRender) return 0;
     const styleCanvas = italic ? "italic " : "";
-    ctx.font = `${styleCanvas}${weight} ${szPx}px ${fontStack}`;
-    return ctx.measureText(strRender).width;
+    const emojiFonts = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
+    let total = 0;
+    for (const ch of Array.from(strRender)) {
+      const esEmoji = ch.codePointAt(0) > 0x02FF;
+      ctx.font = esEmoji
+        ? `${szPx}px ${emojiFonts}, ${fontStack}`
+        : `${styleCanvas}${weight} ${szPx}px ${fontStack}, ${emojiFonts}`;
+      total += ctx.measureText(ch).width;
+    }
+    return total;
   }
 
   function medirTextoFormateado(texto, szPx, fontStack, pesoBase = 700) {
     const segs = parsearSegmentosFormato(texto, pesoBase);
     let total = 0;
     segs.forEach(s => {
-      total += anchoConEspacios(s.texto, szPx, fontStack, s.weight, s.italic);
+      total += anchoConEspacios(s.texto, szPx, fontStack, s.weight, s.italic, !!s.isImg);
     });
     return Math.ceil(total);
   }
@@ -2541,20 +2616,35 @@
     hCtx.shadowOffsetY = Math.max(1, Math.round(1.5 * d.factorRes));
 
     let curX = 10;
+    const emojiFonts = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
     segs.forEach(s => {
+      if (s.isImg) {
+        if (imagenIconoTicker) {
+          const imgSz = Math.round(tk.szTexto * 1.15);
+          const gapImg = Math.round(tk.szTexto * 0.25);
+          const imgY = Math.round(tk.altoBarra * 0.5 - imgSz * 0.5);
+          hCtx.drawImage(imagenIconoTicker, Math.round(curX), imgY, imgSz, imgSz);
+          curX += imgSz + gapImg;
+        }
+        return;
+      }
       const styleCanvas = s.italic ? "italic " : "";
-      hCtx.font = `${styleCanvas}${s.weight} ${tk.szTexto}px ${d.tipografia.canvasStack}`;
-      const rawSeg = String(s.texto || "");
-      // Dibujar carácter a carácter respetando cada espacio tal cual está escrito
-      for (let k = 0; k < rawSeg.length; k++) {
-        const ch = rawSeg[k];
+      const fontConEmojis = `${styleCanvas}${s.weight} ${tk.szTexto}px ${d.tipografia.canvasStack}, ${emojiFonts}`;
+      hCtx.font = fontConEmojis;
+      const chars = Array.from(String(s.texto || ""));
+      for (let k = 0; k < chars.length; k++) {
+        const ch = chars[k];
+        const esEmoji = ch.codePointAt(0) > 0x02FF;
+        hCtx.save();
+        if (esEmoji) {
+          hCtx.font = `${tk.szTexto}px ${emojiFonts}, ${d.tipografia.canvasStack}`;
+        }
         hCtx.fillStyle = d.colTitulo;
         hCtx.fillText(ch, curX, yText);
-        // Medir avance real de este carácter
-        const wChar = hCtx.measureText("[" + ch + "]").width - hCtx.measureText("[]").width;
-        const advance = wChar > 0 ? wChar : hCtx.measureText(ch).width;
+        const wMed = hCtx.measureText(ch).width;
+        const wBracket = hCtx.measureText("[" + ch + "]").width - hCtx.measureText("[]").width;
+        const advance = wMed > 0 ? wMed : Math.max(0, wBracket);
         if (s.underline && ch.trim() !== "") {
-          hCtx.save();
           hCtx.shadowColor = "transparent";
           hCtx.strokeStyle = d.colTitulo;
           hCtx.lineWidth = grosorSub;
@@ -2562,8 +2652,8 @@
           hCtx.moveTo(curX, ySubrayado);
           hCtx.lineTo(curX + advance, ySubrayado);
           hCtx.stroke();
-          hCtx.restore();
         }
+        hCtx.restore();
         curX += advance;
       }
     });
