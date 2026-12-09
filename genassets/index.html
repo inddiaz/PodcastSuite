@@ -10,7 +10,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador Lower Third, Redes & Cinta de Noticias v36 || DDV 2026 (.WEBM Transparente)</title>
+<title>Generador Lower Third, Redes & Cinta de Noticias v44 || DDV 2026 (.WEBM Transparente)</title>
 <style>
   :root {
     --bg: #0a0c11;
@@ -751,7 +751,7 @@
     </div>
     <h2>Generador Lower Third, Redes &amp; Cinta de Noticias</h2>
     <div class="badges">
-      <span class="badge">v36 || DDV 2026</span>
+      <span class="badge">v44 || DDV 2026</span>
       <span class="badge accent">.WEBM Transparente</span>
     </div>
   </header>
@@ -1108,6 +1108,12 @@
               <option value="suscribete" selected>Suscríbete (con campana)</option>
               <option value="podcast">Escúchanos en nuestro podcast</option>
               <option value="siguenos">Síguenos</option>
+              <option value="previamente">Previamente...</option>
+              <option value="cap_anterior">En el capítulo anterior</option>
+              <option value="esperanos">Espéranos</option>
+              <option value="ya_volvemos">Ya volvemos</option>
+              <option value="juega">Juega con nosotros</option>
+              <option value="auspiciados">Auspiciados por</option>
               <option value="abierto">Modo abierto (texto + ícono/imagen)</option>
             </select>
           </div>
@@ -1128,12 +1134,18 @@
       <div class="panel-cuerpo">
         <div class="grid">
           <div class="campo full">
-            <label>Etiqueta Fija (Opcional)</label>
-            <input type="text" id="inpEtiquetaTicker" value="ÚLTIMO MINUTO" oninput="dibujarEstatico('tk')">
+            <label>Etiqueta Fija (Opcional · **negrita**, __subrayado__, //cursiva//)</label>
+            <div class="fila-inline">
+              <input type="text" id="inpEtiquetaTicker" value="ÚLTIMO MINUTO" oninput="dibujarEstatico('tk')">
+              <label class="safezone-toggle" title="Muestra el logo cargado en Estilo/Logo dentro de la etiqueta fija de la cinta">
+                <input type="checkbox" id="chkLogoTicker" onchange="dibujarEstatico('tk')">
+                <span>Logo en etiqueta</span>
+              </label>
+            </div>
           </div>
           <div class="campo full">
-            <label>Texto de la Cinta de Noticias (tan largo como quieras)</label>
-            <input type="text" id="inpTextoTicker" value="BIENVENIDOS A AL FIN TENEMOS PODCAST • SUSCRÍBETE EN YOUTUBE Y SPOTIFY • DÉJANOS TUS COMENTARIOS EN EL CHAT EN VIVO • NUEVO EPISODIO TODAS LAS SEMANAS" oninput="dibujarEstatico('tk')">
+            <label>Texto de la Cinta de Noticias (**negrita**, __subrayado__, //cursiva//)</label>
+            <input type="text" id="inpTextoTicker" value="BIENVENIDOS A **AL FIN TENEMOS PODCAST** • SUSCRÍBETE EN __YOUTUBE__ Y //SPOTIFY// • DÉJANOS TUS COMENTARIOS EN EL CHAT EN VIVO • NUEVO EPISODIO TODAS LAS SEMANAS" oninput="dibujarEstatico('tk')">
           </div>
           <div class="campo">
             <label>Dirección</label>
@@ -1536,6 +1548,24 @@
     } else if (modo === "siguenos") {
       texto = "Síguenos";
       tipoIcono = "cta_follow";
+    } else if (modo === "previamente") {
+      texto = "Previamente...";
+      tipoIcono = "cta_prev";
+    } else if (modo === "cap_anterior") {
+      texto = "En el capítulo anterior";
+      tipoIcono = "cta_history";
+    } else if (modo === "esperanos") {
+      texto = "Espéranos";
+      tipoIcono = "cta_wait";
+    } else if (modo === "ya_volvemos") {
+      texto = "Ya volvemos";
+      tipoIcono = "cta_return";
+    } else if (modo === "juega") {
+      texto = "Juega con nosotros";
+      tipoIcono = "cta_game";
+    } else if (modo === "auspiciados") {
+      texto = "Auspiciados por";
+      tipoIcono = "cta_sponsor";
     } else if (modo === "abierto") {
       texto = (document.getElementById("txtCTACustom").value || "").trim() || "CTA";
       tipoIcono = "cta_custom";
@@ -1664,6 +1694,154 @@
     };
   }
 
+
+  // --- PARSER DE CÓDIGOS DE FORMATO EN TEXTO (**negrita**, __subrayado__, *cursiva*) ---
+  function parsearSegmentosFormato(texto, pesoBase = 700) {
+    const raw = String(texto || "");
+    if (!raw) return [];
+    const tokens = [];
+    let i = 0;
+    let plainBuf = "";
+
+    const flushPlain = () => {
+      if (plainBuf) {
+        tokens.push({ texto: plainBuf, bold: false, underline: false, italic: false });
+        plainBuf = "";
+      }
+    };
+
+    const matchPair = (startIdx, openDelim, closeDelim) => {
+      if (!raw.startsWith(openDelim, startIdx)) return null;
+      const searchFrom = startIdx + openDelim.length;
+      const closeIdx = raw.indexOf(closeDelim, searchFrom);
+      if (closeIdx === -1 || closeIdx === searchFrom) return null;
+      return {
+        inner: raw.slice(searchFrom, closeIdx),
+        nextIdx: closeIdx + closeDelim.length
+      };
+    };
+
+    while (i < raw.length) {
+      let m = null;
+      let flags = null;
+
+      if ((m = matchPair(i, "**", "**"))) {
+        flags = { bold: true, underline: false, italic: false };
+      } else if ((m = matchPair(i, "__", "__"))) {
+        flags = { bold: false, underline: true, italic: false };
+      } else if ((m = matchPair(i, "//", "//"))) {
+        flags = { bold: false, underline: false, italic: true };
+      } else if ((m = matchPair(i, "<b>", "</b>"))) {
+        flags = { bold: true, underline: false, italic: false };
+      } else if ((m = matchPair(i, "<u>", "</u>"))) {
+        flags = { bold: false, underline: true, italic: false };
+      } else if ((m = matchPair(i, "<i>", "</i>"))) {
+        flags = { bold: false, underline: false, italic: true };
+      }
+
+      if (m && flags) {
+        flushPlain();
+        tokens.push({ texto: m.inner, ...flags });
+        i = m.nextIdx;
+      } else {
+        plainBuf += raw[i];
+        i += 1;
+      }
+    }
+    flushPlain();
+
+    const normalizados = [];
+    tokens.forEach(t => {
+      if (!t.texto) return;
+      const prev = normalizados[normalizados.length - 1];
+      if (prev && prev.bold === t.bold && prev.underline === t.underline && prev.italic === t.italic) {
+        prev.texto += t.texto;
+      } else {
+        normalizados.push({ ...t, weight: t.bold ? Math.max(800, pesoBase + 100) : pesoBase });
+      }
+    });
+    return normalizados;
+  }
+
+  function textoPlanoSinFormato(texto) {
+    return parsearSegmentosFormato(texto, 700).map(s => s.texto).join("");
+  }
+
+  function prepararTextoParaRender(texto) {
+    // Reemplaza espacios ASCII por espacio de no separación ( ) al renderizar
+    // para que SVG (<tspan>) y Canvas nunca colapsen espacios antes/después de formatos
+    return String(texto || "").replace(/ /g, "\u00A0");
+  }
+
+  function anchoConEspacios(texto, szPx, fontStack, weight, italic = false) {
+    const strRender = prepararTextoParaRender(texto);
+    if (!strRender) return 0;
+    const styleCanvas = italic ? "italic " : "";
+    ctx.font = `${styleCanvas}${weight} ${szPx}px ${fontStack}`;
+    return ctx.measureText(strRender).width;
+  }
+
+  function medirTextoFormateado(texto, szPx, fontStack, pesoBase = 700) {
+    const segs = parsearSegmentosFormato(texto, pesoBase);
+    let total = 0;
+    segs.forEach(s => {
+      total += anchoConEspacios(s.texto, szPx, fontStack, s.weight, s.italic);
+    });
+    return Math.ceil(total);
+  }
+
+  function construirSVGTextoFormateado(texto, x, y, szPx, fontStack, fillColor, pesoBase = 700, filterAttr = "", letterSpacing = "") {
+    const segs = parsearSegmentosFormato(texto, pesoBase);
+    if (!segs.length) return "";
+    const lsAttr = letterSpacing ? ` letter-spacing="${escaparXML(letterSpacing)}"` : "";
+    const fltAttr = filterAttr ? ` filter="${filterAttr}"` : "";
+    let tspansSVG = "";
+    let linesSVG = "";
+    let curX = x;
+    const ySubrayado = Math.round(y + Math.max(2, szPx * 0.14));
+    const grosorSub = Math.max(1.5, szPx * 0.065).toFixed(2);
+
+    segs.forEach(s => {
+      const fontStyleAttr = s.italic ? ` font-style="italic"` : "";
+      const txtRender = prepararTextoParaRender(s.texto);
+      const safeTxt = escaparXML(txtRender);
+      tspansSVG += `<tspan x="${curX.toFixed(2)}" y="${y}" xml:space="preserve" font-family="${escaparXML(fontStack)}"${fontStyleAttr} font-weight="${s.weight}" font-size="${szPx}px"${lsAttr} fill="${fillColor}">${safeTxt}</tspan>`;
+      const wSeg = anchoConEspacios(s.texto, szPx, fontStack, s.weight, s.italic);
+      if (s.underline) {
+        linesSVG += `<line x1="${curX.toFixed(2)}" y1="${ySubrayado}" x2="${(curX + wSeg).toFixed(2)}" y2="${ySubrayado}" stroke="${fillColor}" stroke-width="${grosorSub}" stroke-linecap="butt"/>`;
+      }
+      curX += wSeg;
+    });
+
+    return `<text xml:space="preserve" fill="${fillColor}"${fltAttr}>${tspansSVG}</text>${linesSVG}`;
+  }
+
+  function dibujarTextoFormateadoCanvas(texto, x, y, szPx, fontStack, fillColor, pesoBase = 700) {
+    const segs = parsearSegmentosFormato(texto, pesoBase);
+    let curX = x;
+    const ySubrayado = Math.round(y + Math.max(2, szPx * 0.14));
+    const grosorSub = Math.max(1.5, szPx * 0.065);
+    ctx.save();
+    ctx.fillStyle = fillColor;
+    ctx.strokeStyle = fillColor;
+    ctx.lineWidth = grosorSub;
+    segs.forEach(s => {
+      const styleCanvas = s.italic ? "italic " : "";
+      const txtRender = prepararTextoParaRender(s.texto);
+      ctx.font = `${styleCanvas}${s.weight} ${szPx}px ${fontStack}`;
+      ctx.fillText(txtRender, curX, Math.round(y));
+      const wSeg = anchoConEspacios(s.texto, szPx, fontStack, s.weight, s.italic);
+      if (s.underline) {
+        ctx.beginPath();
+        ctx.moveTo(curX, ySubrayado);
+        ctx.lineTo(curX + wSeg, ySubrayado);
+        ctx.stroke();
+      }
+      curX += wSeg;
+    });
+    ctx.restore();
+  }
+
   function escaparXML(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -1773,6 +1951,87 @@
           <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#0ea5e9"/>
           <polyline points="${(size*0.26).toFixed(2)},${(size*0.52).toFixed(2)} ${(size*0.44).toFixed(2)},${(size*0.70).toFixed(2)} ${(size*0.76).toFixed(2)},${(size*0.34).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
         </g>`;
+    } else if (tipo === "cta_prev") {
+      const sw = Math.max(1.8, size * 0.085).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#f97316"/>
+          <polygon points="${(size*0.64).toFixed(2)},${(size*0.28).toFixed(2)} ${(size*0.36).toFixed(2)},${(size*0.50).toFixed(2)} ${(size*0.64).toFixed(2)},${(size*0.72).toFixed(2)}" fill="#ffffff"/>
+          <line x1="${(size*0.28).toFixed(2)}" y1="${(size*0.28).toFixed(2)}" x2="${(size*0.28).toFixed(2)}" y2="${(size*0.72).toFixed(2)}" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+        </g>`;
+    } else if (tipo === "cta_history") {
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#6366f1"/>
+          <path d="M ${(size*0.26).toFixed(2)} ${(size*0.50).toFixed(2)} A ${(size*0.25).toFixed(2)} ${(size*0.25).toFixed(2)} 0 1 0 ${(size*0.35).toFixed(2)} ${(size*0.31).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+          <polyline points="${(size*0.22).toFixed(2)},${(size*0.26).toFixed(2)} ${(size*0.26).toFixed(2)},${(size*0.50).toFixed(2)} ${(size*0.48).toFixed(2)},${(size*0.44).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="${(size*0.50).toFixed(2)},${(size*0.34).toFixed(2)} ${(size*0.50).toFixed(2)},${(size*0.52).toFixed(2)} ${(size*0.64).toFixed(2)},${(size*0.60).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>`;
+    } else if (tipo === "cta_wait") {
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#eab308"/>
+          <circle cx="${(size*0.50).toFixed(2)}" cy="${(size*0.52).toFixed(2)}" r="${(size*0.27).toFixed(2)}" fill="none" stroke="#18181b" stroke-width="${sw}"/>
+          <line x1="${(size*0.50).toFixed(2)}" y1="${(size*0.35).toFixed(2)}" x2="${(size*0.50).toFixed(2)}" y2="${(size*0.52).toFixed(2)}" stroke="#18181b" stroke-width="${sw}" stroke-linecap="round"/>
+          <line x1="${(size*0.50).toFixed(2)}" y1="${(size*0.52).toFixed(2)}" x2="${(size*0.64).toFixed(2)}" y2="${(size*0.60).toFixed(2)}" stroke="#18181b" stroke-width="${sw}" stroke-linecap="round"/>
+        </g>`;
+    } else if (tipo === "cta_return") {
+      const sw = Math.max(1.8, size * 0.085).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#10b981"/>
+          <path d="M ${(size*0.68).toFixed(2)} ${(size*0.34).toFixed(2)} H ${(size*0.32).toFixed(2)} L ${(size*0.44).toFixed(2)} ${(size*0.22).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M ${(size*0.32).toFixed(2)} ${(size*0.66).toFixed(2)} H ${(size*0.68).toFixed(2)} L ${(size*0.56).toFixed(2)} ${(size*0.78).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>`;
+    } else if (tipo === "cta_game") {
+      const sw = Math.max(1.8, size * 0.08).toFixed(2);
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#ec4899"/>
+          <rect x="${(size*0.20).toFixed(2)}" y="${(size*0.34).toFixed(2)}" width="${(size*0.60).toFixed(2)}" height="${(size*0.34).toFixed(2)}" rx="${(size*0.14).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="${sw}"/>
+          <line x1="${(size*0.34).toFixed(2)}" y1="${(size*0.44).toFixed(2)}" x2="${(size*0.34).toFixed(2)}" y2="${(size*0.58).toFixed(2)}" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+          <line x1="${(size*0.27).toFixed(2)}" y1="${(size*0.51).toFixed(2)}" x2="${(size*0.41).toFixed(2)}" y2="${(size*0.51).toFixed(2)}" stroke="#ffffff" stroke-width="${sw}" stroke-linecap="round"/>
+          <circle cx="${(size*0.63).toFixed(2)}" cy="${(size*0.47).toFixed(2)}" r="${(size*0.045).toFixed(2)}" fill="#ffffff"/>
+          <circle cx="${(size*0.70).toFixed(2)}" cy="${(size*0.55).toFixed(2)}" r="${(size*0.045).toFixed(2)}" fill="#ffffff"/>
+        </g>`;
+    } else if (tipo === "cta_sponsor") {
+      return `
+        <g transform="translate(${x}, ${y})">
+          <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#14b8a6"/>
+          <polygon points="${(size*0.50).toFixed(2)},${(size*0.22).toFixed(2)} ${(size*0.59).toFixed(2)},${(size*0.41).toFixed(2)} ${(size*0.80).toFixed(2)},${(size*0.44).toFixed(2)} ${(size*0.65).toFixed(2)},${(size*0.58).toFixed(2)} ${(size*0.69).toFixed(2)},${(size*0.79).toFixed(2)} ${(size*0.50).toFixed(2)},${(size*0.69).toFixed(2)} ${(size*0.31).toFixed(2)},${(size*0.79).toFixed(2)} ${(size*0.35).toFixed(2)},${(size*0.58).toFixed(2)} ${(size*0.20).toFixed(2)},${(size*0.44).toFixed(2)} ${(size*0.41).toFixed(2)},${(size*0.41).toFixed(2)}" fill="#ffffff"/>
+        </g>`;
+    } else if (tipo === "cta_prev") {
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.moveTo(s * 0.64, s * 0.28); ctx.lineTo(s * 0.36, s * 0.50); ctx.lineTo(s * 0.64, s * 0.72); ctx.closePath(); ctx.fill();
+    } else if (tipo === "cta_history") {
+      ctx.fillStyle = "#6366f1";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(2, Math.round(s * 0.08));
+      ctx.beginPath(); ctx.arc(s * 0.5, s * 0.5, s * 0.25, 0, Math.PI * 2); ctx.stroke();
+    } else if (tipo === "cta_wait") {
+      ctx.fillStyle = "#eab308";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.strokeStyle = "#18181b"; ctx.lineWidth = Math.max(2, Math.round(s * 0.08));
+      ctx.beginPath(); ctx.arc(s * 0.5, s * 0.52, s * 0.27, 0, Math.PI * 2); ctx.stroke();
+    } else if (tipo === "cta_return") {
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(2, Math.round(s * 0.085));
+      ctx.beginPath(); ctx.moveTo(s * 0.28, s * 0.5); ctx.lineTo(s * 0.72, s * 0.5); ctx.stroke();
+    } else if (tipo === "cta_game") {
+      ctx.fillStyle = "#ec4899";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(2, Math.round(s * 0.08));
+      ctx.strokeRect(s * 0.2, s * 0.34, s * 0.6, s * 0.34);
+    } else if (tipo === "cta_sponsor") {
+      ctx.fillStyle = "#14b8a6";
+      ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(s * 0.5, s * 0.5, s * 0.22, 0, Math.PI * 2); ctx.fill();
     } else if (tipo === "cta_custom") {
       if (imagenIconoCTADataURL) {
         return `
@@ -2180,15 +2439,15 @@
     const strokeW = Math.max(1, (1.5 * d.factorRes)).toFixed(2);
 
     const textoSobreSVG = d.sobre.trim()
-      ? `<text x="${xTexto}" y="${d.ySobre}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="700" font-size="${d.szSobre}px" letter-spacing="0.4px" fill="${d.colSobre}" filter="url(#txtShadow)">${escaparXML(d.sobre)}</text>`
+      ? construirSVGTextoFormateado(d.sobre, xTexto, d.ySobre, d.szSobre, d.tipografia.svgStack, d.colSobre, 700, "url(#txtShadow)", "0.4px")
       : "";
 
     const textoTituloSVG = d.titulo.trim()
-      ? `<text x="${xTexto}" y="${d.yTitulo}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="800" font-size="${d.szTitulo}px" fill="${d.colTitulo}" filter="url(#txtShadow)">${escaparXML(d.titulo)}</text>`
+      ? construirSVGTextoFormateado(d.titulo, xTexto, d.yTitulo, d.szTitulo, d.tipografia.svgStack, d.colTitulo, 800, "url(#txtShadow)", "")
       : "";
 
     const textoSubSVG = d.sub.trim()
-      ? `<text x="${xTexto}" y="${d.ySub}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="600" font-size="${d.szSub}px" fill="${d.colSub}" filter="url(#txtShadow)">${escaparXML(d.sub)}</text>`
+      ? construirSVGTextoFormateado(d.sub, xTexto, d.ySub, d.szSub, d.tipografia.svgStack, d.colSub, 600, "url(#txtShadow)", "")
       : "";
 
     const svgString = `
@@ -2251,7 +2510,7 @@
     img.src = url;
   }
 
-  // --- TEXTURA SVG SUAVE PARA LA TIRA DE TEXTO DE LA CINTA DE NOTICIAS ---
+  // --- TIRA DE TEXTO DE LA CINTA DE NOTICIAS (RENDER DIRECTO 2X CON ESPACIOS EXACTOS) ---
   function actualizarCacheSVGTicker(d, callbackListo = null) {
     const tk = d.ticker;
     const key = JSON.stringify({
@@ -2263,53 +2522,69 @@
       return;
     }
 
-    const wStrip = Math.max(100, tk.anchoTexto + 40);
-    const hStrip = tk.altoBarra;
-    const yText = Math.round(hStrip * 0.5 + tk.szTexto * 0.34);
+    const segs = parsearSegmentosFormato(tk.texto, 700);
+    const ss = 2;
+    const yText = Math.round(tk.altoBarra * 0.5 + tk.szTexto * 0.34);
+    const ySubrayado = Math.round(yText + Math.max(2, tk.szTexto * 0.14));
+    const grosorSub = Math.max(1.5, tk.szTexto * 0.065);
 
-    const svgString = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="${wStrip}" height="${hStrip}" viewBox="0 0 ${wStrip} ${hStrip}"
-           text-rendering="geometricPrecision" shape-rendering="geometricPrecision">
-        <defs>
-          <filter id="tkTxtShadow" x="-10%" y="-10%" width="120%" height="120%">
-            <feDropShadow dx="0" dy="${Math.max(1, Math.round(1.5 * d.factorRes))}" stdDeviation="${Math.max(0.8, 1.0 * d.factorRes).toFixed(2)}" flood-color="#000000" flood-opacity="0.45"/>
-          </filter>
-        </defs>
-        <text x="10" y="${yText}" font-family="${escaparXML(d.tipografia.svgStack)}" font-weight="700" font-size="${tk.szTexto}px" letter-spacing="0.5px" fill="${d.colTitulo}" filter="url(#tkTxtShadow)">${escaparXML(tk.texto)}</text>
-      </svg>
-    `;
+    const hiCanvas = document.createElement("canvas");
+    hiCanvas.width = Math.max(200, (tk.anchoTexto + 60) * ss);
+    hiCanvas.height = tk.altoBarra * ss;
+    const hCtx = hiCanvas.getContext("2d");
+    hCtx.scale(ss, ss);
+    hCtx.imageSmoothingEnabled = true;
+    hCtx.imageSmoothingQuality = "high";
 
-    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(svgBlob);
-    const img = new Image();
-    img.onload = () => {
-      const ss = 2;
-      const hiCanvas = document.createElement("canvas");
-      hiCanvas.width = wStrip * ss;
-      hiCanvas.height = hStrip * ss;
-      const hiCtx = hiCanvas.getContext("2d");
-      hiCtx.imageSmoothingEnabled = true;
-      hiCtx.imageSmoothingQuality = "high";
-      hiCtx.drawImage(img, 0, 0, wStrip * ss, hStrip * ss);
+    hCtx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    hCtx.shadowBlur = Math.max(1.5, 2.2 * d.factorRes);
+    hCtx.shadowOffsetY = Math.max(1, Math.round(1.5 * d.factorRes));
 
-      const finalCanvas = document.createElement("canvas");
-      finalCanvas.width = wStrip;
-      finalCanvas.height = hStrip;
-      const fCtx = finalCanvas.getContext("2d");
-      fCtx.imageSmoothingEnabled = true;
-      fCtx.imageSmoothingQuality = "high";
-      fCtx.drawImage(hiCanvas, 0, 0, wStrip * ss, hStrip * ss, 0, 0, wStrip, hStrip);
-
-      URL.revokeObjectURL(url);
-      cacheSVGTickerStrip = { key, canvas: finalCanvas, w: wStrip, h: hStrip };
-
-      if (!animacionActiva && ultimoModoVista === "tk") {
-        const tMid = PAD_SILENCIO + d.durAnim + (tk.durDesplazamiento * 0.35);
-        dibujarFrameTK(tMid, d);
+    let curX = 10;
+    segs.forEach(s => {
+      const styleCanvas = s.italic ? "italic " : "";
+      hCtx.font = `${styleCanvas}${s.weight} ${tk.szTexto}px ${d.tipografia.canvasStack}`;
+      const rawSeg = String(s.texto || "");
+      // Dibujar carácter a carácter respetando cada espacio tal cual está escrito
+      for (let k = 0; k < rawSeg.length; k++) {
+        const ch = rawSeg[k];
+        hCtx.fillStyle = d.colTitulo;
+        hCtx.fillText(ch, curX, yText);
+        // Medir avance real de este carácter
+        const wChar = hCtx.measureText("[" + ch + "]").width - hCtx.measureText("[]").width;
+        const advance = wChar > 0 ? wChar : hCtx.measureText(ch).width;
+        if (s.underline && ch.trim() !== "") {
+          hCtx.save();
+          hCtx.shadowColor = "transparent";
+          hCtx.strokeStyle = d.colTitulo;
+          hCtx.lineWidth = grosorSub;
+          hCtx.beginPath();
+          hCtx.moveTo(curX, ySubrayado);
+          hCtx.lineTo(curX + advance, ySubrayado);
+          hCtx.stroke();
+          hCtx.restore();
+        }
+        curX += advance;
       }
-      if (callbackListo) callbackListo();
-    };
-    img.src = url;
+    });
+
+    const wStrip = Math.max(100, Math.ceil(curX + 20));
+    const finalCanvas = document.createElement("canvas");
+    finalCanvas.width = wStrip;
+    finalCanvas.height = tk.altoBarra;
+    const fCtx = finalCanvas.getContext("2d");
+    fCtx.imageSmoothingEnabled = true;
+    fCtx.imageSmoothingQuality = "high";
+    fCtx.drawImage(hiCanvas, 0, 0, wStrip * ss, tk.altoBarra * ss, 0, 0, wStrip, tk.altoBarra);
+
+    cacheSVGTickerStrip = { key, canvas: finalCanvas, w: wStrip, h: tk.altoBarra };
+    tk.anchoTexto = Math.max(tk.anchoTexto, Math.ceil(curX - 10));
+
+    if (!animacionActiva && ultimoModoVista === "tk") {
+      const tMid = PAD_SILENCIO + d.durAnim + (tk.durDesplazamiento * 0.35);
+      dibujarFrameTK(tMid, d);
+    }
+    if (callbackListo) callbackListo();
   }
 
   // --- GESTIÓN DE PERFIL EN ARCHIVO .JSON ---
@@ -2379,6 +2654,7 @@
       txtCTACustom: document.getElementById("txtCTACustom").value,
       iconoCTADataURL: imagenIconoCTADataURL || null,
       etiquetaTicker: document.getElementById("inpEtiquetaTicker").value,
+      logoTicker: document.getElementById("chkLogoTicker").checked,
       textoTicker: document.getElementById("inpTextoTicker").value,
       dirTicker: document.getElementById("selDirTicker").value,
       velTicker: document.getElementById("rngVelTicker").value,
@@ -2463,6 +2739,7 @@
     actualizarVisibilidadCTAAbierto();
 
     document.getElementById("inpEtiquetaTicker").value = p.etiquetaTicker ?? "ÚLTIMO MINUTO";
+    document.getElementById("chkLogoTicker").checked = !!p.logoTicker;
     document.getElementById("inpTextoTicker").value = p.textoTicker ?? "";
     document.getElementById("selDirTicker").value = p.dirTicker || "izq";
     document.getElementById("rngVelTicker").value = p.velTicker ?? 260;
@@ -2728,12 +3005,9 @@
     const fontTitulo = `800 ${szTitulo}px ${tipografia.canvasStack}`;
     const fontSub = `600 ${szSub}px ${tipografia.canvasStack}`;
 
-    ctx.font = fontSobre;
-    const wSobre = sobre.trim() ? Math.ceil(ctx.measureText(sobre).width) : 0;
-    ctx.font = fontTitulo;
-    const wTitulo = titulo.trim() ? Math.ceil(ctx.measureText(titulo).width) : 0;
-    ctx.font = fontSub;
-    const wSub = sub.trim() ? Math.ceil(ctx.measureText(sub).width) : 0;
+    const wSobre = sobre.trim() ? medirTextoFormateado(sobre, szSobre, tipografia.canvasStack, 700) : 0;
+    const wTitulo = titulo.trim() ? medirTextoFormateado(titulo, szTitulo, tipografia.canvasStack, 800) : 0;
+    const wSub = sub.trim() ? medirTextoFormateado(sub, szSub, tipografia.canvasStack, 600) : 0;
 
     const iconSizeLT = Math.max(16, Math.round(26 * escalaRedes));
     const fontSizeRedLT = Math.max(14, Math.round(21 * escalaRedes));
@@ -2866,12 +3140,19 @@
       ? Math.round(margenInf * 0.5)
       : Math.round(canvas.height - altoBarraTk - margenInf);
 
-    ctx.font = `700 ${szTextoTk}px ${tipografia.canvasStack}`;
-    const anchoTextoTk = textoTk ? Math.ceil(ctx.measureText(textoTk).width) : 0;
+    const incluirLogoEtiqTk = !!(document.getElementById("chkLogoTicker") && document.getElementById("chkLogoTicker").checked && imagenLogoOriginal);
+    const anchoTextoTk = textoTk ? medirTextoFormateado(textoTk, szTextoTk, tipografia.canvasStack, 700) : 0;
 
-    ctx.font = `800 ${Math.round(szTextoTk * 0.86)}px ${tipografia.canvasStack}`;
-    const anchoEtiquetaTk = etiquetaTk
-      ? Math.ceil(ctx.measureText(etiquetaTk).width) + Math.round(44 * factorRes)
+    const szEtiqBase = Math.round(szTextoTk * 0.86);
+    const hLogoEtiqTk = incluirLogoEtiqTk ? Math.max(18, Math.round(altoBarraTk * 0.68)) : 0;
+    const wLogoEtiqTk = incluirLogoEtiqTk
+      ? Math.round(hLogoEtiqTk * (imagenLogoOriginal.width / imagenLogoOriginal.height))
+      : 0;
+    const gapLogoEtiqTk = (incluirLogoEtiqTk && etiquetaTk) ? Math.round(12 * factorRes) : 0;
+    const wTextoEtiqTk = etiquetaTk ? medirTextoFormateado(etiquetaTk, szEtiqBase, tipografia.canvasStack, 800) : 0;
+    const tieneEtiqTk = !!(etiquetaTk || incluirLogoEtiqTk);
+    const anchoEtiquetaTk = tieneEtiqTk
+      ? (wLogoEtiqTk + gapLogoEtiqTk + wTextoEtiqTk + Math.round(44 * factorRes))
       : 0;
 
     const anchoAreaDesplazamiento = Math.max(200, canvas.width - anchoEtiquetaTk);
@@ -2894,6 +3175,11 @@
       posY: posYTk,
       anchoTexto: anchoTextoTk,
       anchoEtiqueta: anchoEtiquetaTk,
+      incluirLogoEtiq: incluirLogoEtiqTk,
+      wLogoEtiq: wLogoEtiqTk,
+      hLogoEtiq: hLogoEtiqTk,
+      gapLogoEtiq: gapLogoEtiqTk,
+      tieneEtiq: tieneEtiqTk,
       anchoAreaDesplazamiento,
       distanciaUnaPasada,
       modoDur: modoDurTk,
@@ -3279,23 +3565,32 @@
     if (cacheSVGTickerStrip.canvas) {
       ctx.drawImage(cacheSVGTickerStrip.canvas, Math.round(xTexto - 10), 0);
     } else {
-      ctx.fillStyle = d.colTitulo;
-      ctx.font = `700 ${tk.szTexto}px ${d.tipografia.canvasStack}`;
-      ctx.fillText(tk.texto, Math.round(xTexto), Math.round(tk.altoBarra * 0.5 + tk.szTexto * 0.34));
+      dibujarTextoFormateadoCanvas(tk.texto, Math.round(xTexto), Math.round(tk.altoBarra * 0.5 + tk.szTexto * 0.34), tk.szTexto, d.tipografia.canvasStack, d.colTitulo, 700);
     }
     ctx.restore();
 
-    if (tk.etiqueta && tk.anchoEtiqueta > 0) {
+    if (tk.tieneEtiq && tk.anchoEtiqueta > 0) {
       ctx.fillStyle = d.colAcento;
       ctx.fillRect(0, 0, tk.anchoEtiqueta, tk.altoBarra);
 
       ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
       ctx.fillRect(tk.anchoEtiqueta - Math.max(2, Math.round(3 * d.factorRes)), 0, Math.max(2, Math.round(3 * d.factorRes)), tk.altoBarra);
 
-      const szEtiq = Math.round(tk.szTexto * 0.86);
-      ctx.fillStyle = "#121215";
-      ctx.font = `800 ${szEtiq}px ${d.tipografia.canvasStack}`;
-      ctx.fillText(tk.etiqueta, Math.round(22 * d.factorRes), Math.round(tk.altoBarra * 0.5 + szEtiq * 0.34));
+      let curXEtiq = Math.round(22 * d.factorRes);
+      if (tk.incluirLogoEtiq && imagenLogoOriginal && tk.wLogoEtiq > 0 && tk.hLogoEtiq > 0) {
+        const yLogoEtiq = Math.round((tk.altoBarra - tk.hLogoEtiq) / 2);
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(imagenLogoOriginal, curXEtiq, yLogoEtiq, tk.wLogoEtiq, tk.hLogoEtiq);
+        ctx.restore();
+        curXEtiq += tk.wLogoEtiq + tk.gapLogoEtiq;
+      }
+
+      if (tk.etiqueta) {
+        const szEtiq = Math.round(tk.szTexto * 0.86);
+        dibujarTextoFormateadoCanvas(tk.etiqueta, curXEtiq, Math.round(tk.altoBarra * 0.5 + szEtiq * 0.34), szEtiq, d.tipografia.canvasStack, "#121215", 800);
+      }
     }
 
     ctx.restore();
